@@ -28,7 +28,6 @@ const pregunta = wa && `${wa}?text=${encodeURIComponent(`Hola Anna, me interesa 
       </div>
       <p class="acciones">
         {o.audio && <button class="voz" type="button" data-audio={o.audio}>Escuchar</button>}
-        {o.prof && <button class="entrar" type="button">Entrar en el cuadro</button>}
         {o.estado && <span class="estado">{o.estado}</span>}
         {o.estado === 'Disponible' && pregunta && <a href={pregunta} rel="noopener">Preguntar</a>}
       </p>

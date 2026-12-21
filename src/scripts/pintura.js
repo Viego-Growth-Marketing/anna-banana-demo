@@ -2,7 +2,7 @@
 // · Cada obra es un lienzo con grosor colgado en una pared curva: gira hacia ti al
 //   pasar, la luz rasante saca el relieve de la pintura y el oro destella con el ángulo.
 // · Al llegar se pinta: lápiz, color y oro.
-// · Se puede entrar en el cuadro: la pintura se deshace en miles de pinceladas
+// · Los cuadros se abren: la pintura se deshace en miles de pinceladas
 //   colocadas en profundidad (lo cercano, cerca; el cielo, lejos) y se atraviesan.
 // · Pinceladas sueltas, del color de la obra, flotan en profundidad por toda la sala:
 //   se mueven solas, el scroll las arrastra y el ratón las aparta.
@@ -230,7 +230,7 @@ export function pinta(pared) {
   const tablas = [...pared.querySelectorAll('.panel.texto, .panel.obra figcaption')];
   const raton = { x: -1, y: -1, nx: 0, ny: 0 };
   const mira = new Vector2();
-  let ancho = 0, alto = 0, pendiente = false, antes = 0, xAntes = pared.scrollLeft, vaiven = 0, abierta = null, cruzando = null, paleta = null, sueltas = null;
+  let ancho = 0, alto = 0, pendiente = false, antes = 0, xAntes = pared.scrollLeft, vaiven = 0, cruzando = null, paleta = null, sueltas = null;
   const matSuelta = new ShaderMaterial({
     vertexShader: sueltaVertice,
     fragmentShader: sueltaFragmento,
@@ -243,7 +243,7 @@ export function pinta(pared) {
     const figura = img.closest('figure');
     const vuelo = img.closest('.vuelo');
     const piezas = vuelo ? [...vuelo.querySelectorAll('img')] : [];
-    return { img, figura, vuelo, iv: piezas.indexOf(img), nv: piezas.length, proceso: img.closest('.proceso'), portal: img.closest('.portal'), puerta: !!img.closest('.puerta'), malla: null, pinta: 0, meta: 0, entrada: 1, dentro: 0, cruza: 0 };
+    return { img, figura, vuelo, iv: piezas.indexOf(img), nv: piezas.length, proceso: img.closest('.proceso'), portal: img.closest('.portal'), puerta: !!img.closest('.puerta'), malla: null, pinta: 0, meta: 0, entrada: 1, cruza: 0 };
   });
 
   const textura = (foto) => {
@@ -406,7 +406,6 @@ export function pinta(pared) {
     camara.lookAt(0, 0, 0);
     if (sueltas) {
       sueltas.position.x = -x - ancho / 2;
-      sueltas.visible = !abierta;
       matSuelta.uniforms.uVaiven.value = vaiven;
       matSuelta.uniforms.uTiempo.value = t;
       matSuelta.uniforms.uRaton.value.set(raton.nx, -raton.ny, raton.x >= 0 ? 1 : 0);
@@ -414,8 +413,7 @@ export function pinta(pared) {
 
     for (const o of obras) {
       const r = o.img.getBoundingClientRect();
-      const es = o === abierta;
-      if (!es && !o.dentro && !(r.right > -ancho && r.left < ancho * 2)) { desmonta(o); continue; }
+      if (!(r.right > -ancho && r.left < ancho * 2)) { desmonta(o); continue; }
       if (o.fallo) continue;
       monta(o);
       if (!o.malla) continue; // la foto aún está bajando; al llegar vuelve a pedir dibujo
@@ -464,8 +462,10 @@ export function pinta(pared) {
         abreP = suave(0, 0.5, q) * 1900;
         giro = (vaiven * 0.5 + raton.nx * 0.07) * (1 - centra) + raton.nx * 0.12 * centra;
         giroX = raton.ny * 0.06;
-        niebla = limita(lejos / 2.4, 0, 0.85);
-        fuera = d > 2.4;
+        // Los que esperan detrás no asoman hasta que la sala ocupa la pantalla.
+        const asoma = d > 0.5 ? suave(0.12, 0, vr.left / ancho) : 1;
+        niebla = mezcla(1, limita(lejos / 2.4, 0, 0.85), asoma);
+        fuera = d > 2.4 || asoma === 0;
         if (vr.left < ancho * 0.75) o.meta = 1; // al entrar en la sala se pintan todos, los de delante antes
         o.pinta += (o.meta - o.pinta) * (1 - Math.exp(-dt * 1.7 / (1 + lejos * 0.8)));
         if (o.meta - o.pinta > 0.002) sigue = true; else o.pinta = o.meta;
@@ -481,22 +481,7 @@ export function pinta(pared) {
         o.pinta += (o.meta - o.pinta) * (1 - Math.exp(-dt * 1.9));
         if (o.meta - o.pinta > 0.002) sigue = true; else o.pinta = o.meta;
       }
-      if (!o.portal && !o.proceso && !o.vuelo) {
-        // Abierta: ocupa la pantalla, se separa en profundidad y se deja mirar por dentro.
-        o.dentro = limita(o.dentro + (es ? dt : -dt) / 1.1, 0, 1);
-        if (o.dentro > 0 && (es || o.dentro < 1)) sigue = true;
-        if (es) sigue = true; // dentro, el cuadro respira
-        const e = suave(0, 1, o.dentro);
-        hondo = e;
-        niebla *= 1 - e;
-        if (e > 0.01) fuera = false;
-        cx = mezcla(cx, 0, e);
-        cy = mezcla(cy, alto * 0.035, e);
-        escala = mezcla(1, Math.min((ancho * 0.94) / r.width, (alto * 0.8) / r.height), e);
-        giro = mezcla(giro, raton.nx * 0.5 + Math.sin(t * 0.45) * 0.09, e);
-        giroX = e * (raton.ny * 0.32 + Math.cos(t * 0.37) * 0.04);
-        abreP = e * Math.min(r.width, r.height) * escala * 0.62;
-        fondo = mezcla(fondo, 40, e);
+      if (o.puerta) {
         // Puerta de una exposición: el cuadro llena la pantalla, se abre y lo cruzas.
         if (o === cruzando) { o.cruza = Math.min(1, o.cruza + dt / 1.25); sigue = o.cruza < 1 || sigue; }
         if (o.cruza) {
@@ -511,7 +496,6 @@ export function pinta(pared) {
         }
       }
       if (cruzando && o !== cruzando) hondo = -1; // al cruzar una puerta, lo demás desaparece
-      if (abierta && !es && abierta.dentro > 0.5 && !o.dentro) hondo = -1; // con una obra abierta, las demás se apartan
 
       const plana = hondo >= 0 && hondo < 0.12;
       o.malla.visible = plana && !fuera;
@@ -574,22 +558,12 @@ export function pinta(pared) {
   lienzo.addEventListener('webglcontextrestored', pide);
   pared.addEventListener('scroll', pide, { passive: true });
   addEventListener('resize', () => { mide(); pide(); });
-  // Con ratón, siempre; con el dedo, solo dentro de un cuadro (arrastrar para mirar).
+  // Solo con ratón: con el dedo no hay puntero que seguir.
   addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse' && !abierta) return;
+    if (e.pointerType !== 'mouse') return;
     Object.assign(raton, { x: e.clientX, y: e.clientY, nx: (e.clientX / ancho) * 2 - 1, ny: (e.clientY / alto) * 2 - 1 });
     pide();
   }, { passive: true });
-  document.addEventListener('cuadro:entra', (e) => {
-    abierta = obras.find((o) => o.img === e.detail) ?? null;
-    if (tactil) Object.assign(raton, { nx: 0, ny: 0 });
-    pide();
-  });
-  document.addEventListener('cuadro:sale', () => {
-    abierta = null;
-    if (tactil) Object.assign(raton, { x: -1, y: -1, nx: 0, ny: 0 });
-    pide();
-  });
   document.addEventListener('cuadro:cruza', (e) => {
     cruzando = obras.find((o) => o.img === e.detail) ?? null;
     pide();

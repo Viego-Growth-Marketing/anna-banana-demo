@@ -53,7 +53,6 @@ pared.addEventListener(
   { passive: false },
 );
 addEventListener('keydown', (e) => {
-  if (dentro) return void (e.key === 'Escape' && sal());
   if (e.target.closest('button, a, input, textarea') && (e.key === ' ' || e.key.startsWith('Arrow'))) return;
   const paso = innerWidth * 0.8;
   const teclas = { ArrowRight: paso, ArrowDown: paso, PageDown: paso, ' ': paso, ArrowLeft: -paso, ArrowUp: -paso, PageUp: -paso, Home: -1e9, End: 1e9 };
@@ -67,7 +66,6 @@ addEventListener('keydown', (e) => {
 const nav = document.querySelector('.progreso');
 const enlaces = [...nav.querySelectorAll('a[href^="#"]')];
 const suavidad = () => (quieto.matches ? 'auto' : 'smooth');
-const finPortal = () => portal.offsetLeft + portal.offsetWidth - innerWidth; // donde sales del cuadro
 const cuenta = nav.querySelector('.cuenta');
 enlaces.forEach((a) =>
   a.addEventListener('click', (e) => {
@@ -112,7 +110,7 @@ function progreso() {
   });
   const dos = (v) => String(v).padStart(2, '0');
   cuenta.textContent = actual === vuelo ? `${dos(toca + 1)} / ${dos(piezas.length)}` : actual.dataset.n ? `${actual.dataset.n} / ${actual.dataset.total}` : '';
-  if (sonando && !dentro && !visible(sonando)) pausa();
+  if (sonando && !visible(sonando)) pausa();
 }
 const pide = () => pintado || (pintado = true, requestAnimationFrame(progreso));
 pared.addEventListener('scroll', pide, { passive: true });
@@ -170,39 +168,6 @@ brief?.addEventListener('change', () => {
   brief.querySelector('a').href = `${brief.dataset.whatsapp}?text=${encodeURIComponent(partes.join(' '))}`;
 });
 
-// --- Entrar en un cuadro ---------------------------------------------------
-const telon = document.querySelector('.telon');
-const mandos = document.querySelector('.mandos');
-let dentro = null;
-function entra(figura) {
-  if (dentro || !document.documentElement.classList.contains('gl')) return;
-  dentro = figura;
-  suelta();
-  const voz = figura.querySelector('.voz');
-  const mia = mandos.querySelector('.voz');
-  mandos.querySelector('.rotulo').textContent = figura.dataset.titulo;
-  mandos.querySelector('.ayuda').textContent = matchMedia('(pointer: coarse)').matches ? 'Arrastra para mirar dentro' : 'Mueve el ratón para mirar dentro';
-  mia.hidden = !voz;
-  if (voz) {
-    mia.dataset.audio = voz.dataset.audio;
-    mia.setAttribute('aria-pressed', voz.getAttribute('aria-pressed') ?? 'false');
-  }
-  telon.hidden = mandos.hidden = false;
-  pared.inert = nav.inert = true;
-  document.documentElement.classList.add('dentro');
-  mandos.querySelector('.salir').focus({ preventScroll: true });
-  document.dispatchEvent(new CustomEvent('cuadro:entra', { detail: figura.querySelector('img') }));
-}
-function sal() {
-  if (!dentro) return;
-  const figura = dentro;
-  dentro = null;
-  telon.hidden = mandos.hidden = true;
-  pared.inert = nav.inert = false;
-  document.documentElement.classList.remove('dentro');
-  figura.querySelector('.entrar')?.focus({ preventScroll: true });
-  document.dispatchEvent(new CustomEvent('cuadro:sale'));
-}
 // --- Puertas: cruzar un cuadro para entrar en su exposición -----------------
 function cruza(puerta, e) {
   const figura = puerta.querySelector('figure');
@@ -227,10 +192,7 @@ addEventListener('pageshow', (e) => {
 pared.addEventListener('click', (e) => {
   const puerta = e.target.closest('.puerta');
   if (puerta) return void (e.target.closest('img, .cruza') && cruza(puerta, e));
-  const figura = e.target.closest('.entrar, .obra img')?.closest('figure');
-  if (figura?.dataset.prof) entra(figura);
 });
-mandos.querySelector('.salir').addEventListener('click', sal);
 
 situa();
 progreso();
