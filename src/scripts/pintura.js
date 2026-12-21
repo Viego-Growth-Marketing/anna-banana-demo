@@ -429,7 +429,8 @@ export function pinta(pared) {
       if (o.portal) {
         // La página abre dentro del cuadro de portada, entre sus pinceladas, y la cámara
         // retrocede hasta verlo entero, colgado en la pared.
-        if (o.entrada === 1 && (o.sinNube || r.right < 0 || r.left > ancho)) o.entrada = 0; // sin pinceladas o fuera de vista: sin entrada
+        if (o.entrada === 1 && (o.sinNube || r.right < 0 || r.left > ancho || document.documentElement.classList.contains('lista'))) o.entrada = 0; // sin pinceladas, fuera de vista o ya enseñada: sin entrada
+        if (o.nube && o.entrada > 0) window.__entra = true;
         if (o.nube) o.entrada = Math.max(0, o.entrada - dt / 3.4);
         const e = suave(0, 1, 1 - o.entrada);
         const p = (1 - e) * 0.6;

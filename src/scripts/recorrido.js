@@ -67,11 +67,23 @@ const nav = document.querySelector('.progreso');
 const enlaces = [...nav.querySelectorAll('a[href^="#"]')];
 const suavidad = () => (quieto.matches ? 'auto' : 'smooth');
 const cuenta = nav.querySelector('.cuenta');
+// En el móvil las secciones caben en un menú a pantalla completa que abre el botón de la barra.
+const menu = nav.querySelector('.menu');
+const abreMenu = (si) => {
+  nav.classList.toggle('abierto', si);
+  menu.setAttribute('aria-expanded', String(si));
+  menu.textContent = si ? 'Cerrar' : 'Menú';
+  pared.inert = si;
+};
+menu?.addEventListener('click', () => abreMenu(!nav.classList.contains('abierto')));
+addEventListener('keydown', (e) => e.key === 'Escape' && nav.classList.contains('abierto') && (abreMenu(false), menu.focus()));
 enlaces.forEach((a) =>
   a.addEventListener('click', (e) => {
     e.preventDefault();
     suelta();
-    ve(document.querySelector(a.hash), suavidad());
+    const desdeMenu = nav.classList.contains('abierto');
+    if (desdeMenu) abreMenu(false);
+    ve(document.querySelector(a.hash), desdeMenu ? 'auto' : suavidad());
     history.replaceState(null, '', a.hash);
   }),
 );

@@ -83,11 +83,11 @@ const datos = { '@context': 'https://schema.org', '@type': 'Person', name: 'Anna
               <figure style={forma(o.imagen)} data-prof={o.prof} data-titulo={o.titulo}>
                 <Picture src={o.imagen} alt={`«${o.titulo}», obra de Anna Banana`} formats={['webp']} widths={anchos(o.imagen)} sizes="(max-width: 720px) 70vw, 46vw" quality={82} loading="lazy" decoding="async" />
                 <figcaption>
-                  <p class="n">{dos(i + 1)} / {dos(seleccion.length)}</p>
                   <h3>{o.titulo}</h3>
                   {o.dicho && <blockquote class="dicho">{o.dicho}</blockquote>}
                   {[o.tecnica, o.medidas, o.precio].some(Boolean) && <p class="datos">{[o.tecnica, o.medidas, o.precio].filter(Boolean).join(' · ')}</p>}
                   <p class="acciones">
+                    {o.audio && <button class="voz" type="button" data-audio={o.audio}>Escuchar a Anna</button>}
                     {o.estado && <span class="estado">{o.estado}</span>}
                     {o.estado === 'Disponible' && wa && <a href={mensaje(`Hola Anna, me interesa «${o.titulo}».`)} rel="noopener">Preguntar</a>}
                   </p>

@@ -30,7 +30,9 @@ const url = new URL(ruta, raiz);
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document.documentElement.classList.add('anim');
         setTimeout(function () { window.__vivo || document.documentElement.classList.remove('anim'); }, 4000);
-        setTimeout(function () { document.documentElement.classList.add('lista'); }, 6000); // por si la escena no llega a arrancar
+        // Con mala conexión la portada no espera: si la escena no ha empezado a abrirse, se enseña ya tal cual.
+        setTimeout(function () { window.__entra || document.documentElement.classList.add('lista'); }, 3500);
+        setTimeout(function () { document.documentElement.classList.add('lista'); }, 8000);
       }
     </script>
   </head>
@@ -44,6 +46,7 @@ const url = new URL(ruta, raiz);
       {secciones.map(([id, nombre]) => <a href={`#${id}`}>{nombre}</a>)}
       <span class="linea" aria-hidden="true"><i></i></span>
       <span class="cuenta" aria-hidden="true"></span>
+      {secciones.length > 1 && <button class="menu" type="button" aria-expanded="false">Menú</button>}
     </nav>
 
     <canvas id="lienzo" aria-hidden="true"></canvas>

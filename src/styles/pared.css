@@ -679,6 +679,17 @@ h1 img {
   content: '✦ ';
   color: var(--oro);
 }
+.menu {
+  display: none;
+  padding: 0.9rem 0 0.9rem 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
 .cuenta {
   min-width: 4.5em;
   text-align: right;
@@ -759,6 +770,44 @@ h1 img {
   }
   .progreso a:not([aria-current], .vuelve) {
     display: none;
+  }
+  .menu {
+    display: block;
+  }
+  .cuenta:empty {
+    display: none;
+  }
+  /* El menú: las secciones a pantalla completa, sobre el lino. */
+  .progreso.abierto {
+    inset: 0;
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    padding: 2rem 10vw calc(var(--barra) + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--lino) 96%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .progreso.abierto a:not(.vuelve) {
+    display: block;
+    padding: 0.5rem 0;
+    font: 400 2rem/1.15 var(--serif);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--verde);
+  }
+  .progreso.abierto .linea,
+  .progreso.abierto .cuenta {
+    display: none;
+  }
+  .progreso.abierto .menu {
+    position: absolute;
+    right: clamp(1rem, 4vw, 3rem);
+    bottom: env(safe-area-inset-bottom);
+    height: var(--barra);
+    padding-block: 0;
   }
   .texto h2 {
     font-size: clamp(2.1rem, 9vw, 2.8rem);
@@ -856,5 +905,19 @@ h1 img {
 @media (prefers-reduced-motion: reduce) {
   .pista span::after {
     animation: none;
+  }
+}
+
+/* Con el dedo, todo lo que se toca mide al menos 44 px de alto. */
+@media (pointer: coarse) {
+  .brief label span,
+  .enlaces a:not(.principal),
+  .acciones a,
+  .voz,
+  .lineal,
+  .prensa a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
 }
