@@ -4,8 +4,9 @@
 // · Al llegar se pinta: lápiz, color y oro.
 // · Se puede entrar en el cuadro: la pintura se deshace en miles de pinceladas
 //   colocadas en profundidad (lo cercano, cerca; el cielo, lejos) y se atraviesan.
-// · Pinceladas sueltas, del color de la obra, flotan en profundidad por toda la sala
-//   y se mecen con el scroll.
+// · Pinceladas sueltas, del color de la obra, flotan en profundidad por toda la sala:
+//   se mueven solas, el scroll las arrastra y el ratón las aparta.
+// · «Obra» se atraviesa en profundidad y «Proceso» pinta un cuadro con el avance.
 // Los lienzos se colocan donde están las imágenes de la página, así que el HTML sigue
 // mandando; de frente y terminada, cada obra es la foto exacta.
 import { WebGLRenderer, Scene, PerspectiveCamera, BoxGeometry, PlaneGeometry, BufferGeometry, BufferAttribute, Mesh, Points, ShaderMaterial, MeshBasicMaterial, Texture, Vector2, Vector3, LinearFilter, NoColorSpace, LinearSRGBColorSpace, ColorManagement } from 'three';
@@ -35,6 +36,8 @@ const frente = /* glsl */ `
   uniform vec3 uLuz;      // dirección de la luz vista desde el lienzo
   uniform vec3 uOjo;      // dirección del espectador vista desde el lienzo
   uniform float uGiro;    // 0 de frente · 1 muy girado
+  uniform float uNiebla;  // lo lejano se funde con la pared
+  uniform float uTiempo;
   varying vec2 vUv;
   ${RUIDO}
   float gris(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
@@ -75,9 +78,9 @@ const frente = /* glsl */ `
     float dorado = smoothstep(0.16, 0.34, min(foto.r, foto.g) - foto.b) * smoothstep(0.6, 0.82, foto.r) * smoothstep(0.0, 0.07, foto.r - foto.g);
     float destello = pow(max(dot(n, normalize(uLuz + uOjo)), 0.0), 26.0) * uGiro * 2.2;
     vec2 d = (vUv - uPunto) * vec2(uForma, 1.0);
-    float brillo = dorado * (destello + exp(-dot(d, d) * 7.0)) * (0.55 + 0.9 * ruido(vUv / uPixel * 0.35 + uPunto * 9.0 + uLuz.xy * 5.0)) * smoothstep(0.85, 1.0, uPinta);
+    float brillo = dorado * (destello + exp(-dot(d, d) * 7.0)) * (0.55 + 0.9 * ruido(vUv / uPixel * 0.35 + uPunto * 9.0 + uLuz.xy * 5.0 + uTiempo * 0.7)) * smoothstep(0.85, 1.0, uPinta);
 
-    gl_FragColor = vec4(tono * cara * relieve + vec3(1.0, 0.9, 0.62) * brillo * 0.6, 1.0);
+    gl_FragColor = vec4(mix(tono * cara * relieve + vec3(1.0, 0.9, 0.62) * brillo * 0.6, vec3(0.902, 0.863, 0.804), uNiebla), 1.0);
   }`;
 
 // El reverso: bastidor de madera y tela cruda. Solo se ve cuando un lienzo se da la vuelta.
@@ -152,13 +155,25 @@ const sueltaVertice = /* glsl */ `
   uniform float uFondo;
   uniform float uRatio;
   uniform float uVaiven;
+  uniform float uTiempo;
+  uniform vec3 uRaton;    // posición del ratón en pantalla (-1…1) y si está
+  uniform float uAspecto;
   varying vec3 vColor;
   varying float vSemilla;
+  varying float vGira;
   void main() {
     vColor = tinta;
     vSemilla = rasgo.x;
-    vec4 mv = modelViewMatrix * vec4(position + vec3(uVaiven * 420.0 * (0.25 + rasgo.x), 0.0, 0.0), 1.0);
+    // Flotan solas, cada una a su aire, y el scroll las arrastra.
+    float s = rasgo.x * 40.0;
+    vec3 deriva = vec3(sin(uTiempo * 0.23 + s) * 30.0 + sin(uTiempo * 0.07 + s * 0.3) * 22.0, cos(uTiempo * 0.19 + s * 0.6) * 20.0, sin(uTiempo * 0.13 + s * 0.27) * 70.0);
+    vec4 mv = modelViewMatrix * vec4(position + deriva + vec3(uVaiven * 420.0 * (0.25 + rasgo.x), 0.0, 0.0), 1.0);
     gl_Position = projectionMatrix * mv;
+    // El ratón las aparta, como al pasar la mano.
+    vec2 d = (gl_Position.xy / gl_Position.w - uRaton.xy) * vec2(uAspecto, 1.0);
+    float cerca = uRaton.z * exp(-dot(d, d) * 10.0);
+    gl_Position.xy += normalize(d + 0.0001) * vec2(1.0 / uAspecto, 1.0) * cerca * 0.1 * gl_Position.w;
+    vGira = uTiempo * (rasgo.x - 0.5) * 0.45 + cerca * 2.5;
     gl_PointSize = rasgo.y * uRatio * uFondo / max(-mv.z, 40.0);
   }`;
 const sueltaFragmento = /* glsl */ `
@@ -166,9 +181,10 @@ const sueltaFragmento = /* glsl */ `
   uniform float uVaiven;
   varying vec3 vColor;
   varying float vSemilla;
+  varying float vGira;
   ${RUIDO}
   void main() {
-    float a = vSemilla * 6.283 + uVaiven * 2.2;
+    float a = vSemilla * 6.283 + uVaiven * 2.2 + vGira;
     vec2 q = gl_PointCoord - 0.5;
     q = vec2(q.x * cos(a) - q.y * sin(a), q.x * sin(a) + q.y * cos(a));
     float cerdas = ruido(vec2(q.y * 22.0 + vSemilla * 40.0, q.x * 2.0));
@@ -188,7 +204,7 @@ const suave = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t
 
 export function pinta(pared) {
   const lienzo = document.getElementById('lienzo');
-  const figuras = [...pared.querySelectorAll('.obra img, .destacada img')];
+  const figuras = [...pared.querySelectorAll('.obra img, .destacada img, .pieza img')];
   if (!figuras.length) return;
 
   ColorManagement.enabled = false; // los colores se escriben y se muestran tal cual
@@ -216,14 +232,16 @@ export function pinta(pared) {
   const matSuelta = new ShaderMaterial({
     vertexShader: sueltaVertice,
     fragmentShader: sueltaFragmento,
-    uniforms: { uFondo: { value: FONDO }, uRatio: { value: 1 }, uVaiven: { value: 0 } },
+    uniforms: { uFondo: { value: FONDO }, uRatio: { value: 1 }, uVaiven: { value: 0 }, uTiempo: { value: 0 }, uRaton: { value: new Vector3() }, uAspecto: { value: 1 } },
     transparent: true,
     depthWrite: false,
   });
 
   const obras = figuras.map((img) => {
     const figura = img.closest('figure');
-    return { img, figura, portal: img.closest('.portal'), puerta: !!img.closest('.puerta'), malla: null, pinta: 0, meta: 0, entrada: 1, dentro: 0, cruza: 0 };
+    const vuelo = img.closest('.vuelo');
+    const piezas = vuelo ? [...vuelo.querySelectorAll('img')] : [];
+    return { img, figura, vuelo, iv: piezas.indexOf(img), nv: piezas.length, proceso: img.closest('.proceso'), portal: img.closest('.portal'), puerta: !!img.closest('.puerta'), malla: null, pinta: 0, meta: 0, entrada: 1, dentro: 0, cruza: 0 };
   });
 
   const textura = (foto) => {
@@ -257,6 +275,8 @@ export function pinta(pared) {
           uLuz: { value: LUZ.clone() },
           uOjo: { value: new Vector3(0, 0, 1) },
           uGiro: { value: 0 },
+          uNiebla: { value: 0 },
+          uTiempo: { value: 0 },
         },
       });
       o.reverso = new ShaderMaterial({ vertexShader: vertice, fragmentShader: reverso, uniforms: { uForma: { value: forma } } });
@@ -353,6 +373,7 @@ export function pinta(pared) {
     camara.aspect = ancho / alto;
     camara.updateProjectionMatrix();
     matSuelta.uniforms.uRatio.value = render.getPixelRatio();
+    matSuelta.uniforms.uAspecto.value = ancho / alto;
     siembra();
   }
 
@@ -381,6 +402,8 @@ export function pinta(pared) {
       sueltas.position.x = -x - ancho / 2;
       sueltas.visible = !abierta;
       matSuelta.uniforms.uVaiven.value = vaiven;
+      matSuelta.uniforms.uTiempo.value = t;
+      matSuelta.uniforms.uRaton.value.set(raton.nx, -raton.ny, raton.x >= 0 ? 1 : 0);
     }
 
     for (const o of obras) {
@@ -393,7 +416,7 @@ export function pinta(pared) {
 
       let cx = r.left + r.width / 2 - ancho / 2;
       let cy = alto / 2 - (r.top + r.height / 2);
-      let escala = 1, fondo = 0, giroX = 0, abreP = 0, hondo = 0;
+      let escala = 1, fondo = 0, giroX = 0, abreP = 0, hondo = 0, niebla = 0, fuera = false;
       const lado = cx / (ancho / 2); // -1 borde izquierdo · 0 centro · 1 borde derecho
       const grosor = limita(r.width * 0.04, 14, 34);
       // Pared curva: lo que tienes delante está de frente; lo que entra o se va, girado hacia ti.
@@ -419,6 +442,31 @@ export function pinta(pared) {
         giroX = mezcla(giroX, raton.ny * 0.08, centra);
         abreP = suave(0, 0.5, p) * 1900;
         fondo += Math.pow(limita((p - 0.08) / 0.92, 0, 1), 1.35) * (FONDO + 1250);
+      } else if (o.vuelo) {
+        // Obra: los cuadros cuelgan uno detrás de otro, alternando lados. El avance te lleva
+        // de uno al siguiente: el que toca queda de frente y el anterior te pasa por el lado.
+        const vr = o.vuelo.getBoundingClientRect();
+        const p = limita(-vr.left / Math.max(1, vr.width - ancho), 0, 1);
+        const d = o.iv - p * (o.nv - 1); // cuántos cuadros faltan hasta este
+        const lado = o.iv % 2 ? 1 : -1;
+        const lejos = Math.min(Math.max(d, 0), 2.2);
+        const estrecho = alto > ancho; // en vertical, los siguientes asoman por arriba
+        cx += lado * ancho * (d > 0 ? (estrecho ? 0.1 : 0.21) * lejos : 0.8 * -d);
+        cy += d > 0 ? lejos * alto * (estrecho ? 0.1 : 0.035) : 0;
+        fondo = d > 0 ? -d * 1050 : -d * 1000;
+        giro = -lado * 0.34 * Math.min(Math.abs(d), 1) + vaiven * 0.6 + raton.nx * 0.05;
+        giroX = raton.ny * 0.04;
+        niebla = limita((d - 0.35) / 3.4, 0, 0.82);
+        fuera = d < -0.8 || d > 4.2;
+        if (vr.left < ancho * 0.75) o.meta = 1; // al entrar en la sala se pintan todos, los de delante antes
+        o.pinta += (o.meta - o.pinta) * (1 - Math.exp(-dt * 1.7 / (1 + Math.max(d, 0) * 0.8)));
+        if (o.meta - o.pinta > 0.002) sigue = true; else o.pinta = o.meta;
+      } else if (o.proceso) {
+        // Proceso: el avance pinta el cuadro, del lápiz al oro (y lo despinta si vuelves).
+        const pr = o.proceso.getBoundingClientRect();
+        const p = limita(-pr.left / Math.max(1, pr.width - ancho), 0, 1);
+        o.pinta = limita(p / 0.9, 0, 1);
+        giro = mezcla(giro, Math.sin(t * 0.7) * 0.24 + raton.nx * 0.1, suave(0.82, 1, p)); // al final se mece para que el oro brille
       } else {
         // Se pinta según entra por la derecha y ya no se despinta.
         o.meta = Math.max(o.meta, limita((ancho * 0.96 - r.left) / (ancho * (tactil ? 0.55 : 0.5)), 0, 1));
@@ -454,8 +502,8 @@ export function pinta(pared) {
       if (abierta && !es && abierta.dentro > 0.5 && !o.dentro) hondo = -1; // con una obra abierta, las demás se apartan
 
       const plana = hondo >= 0 && hondo < 0.12;
-      o.malla.visible = plana;
-      o.sombra.visible = plana && hondo < 0.02;
+      o.malla.visible = plana && !fuera;
+      o.sombra.visible = plana && hondo < 0.02 && !o.vuelo;
       o.malla.position.set(cx, cy, fondo - grosor / 2);
       o.malla.scale.set(r.width * escala, r.height * escala, grosor);
       o.malla.rotation.set(giroX, giro, 0);
@@ -465,6 +513,8 @@ export function pinta(pared) {
 
       const u = o.frente.uniforms;
       u.uPinta.value = o.pinta;
+      u.uNiebla.value = niebla;
+      u.uTiempo.value = t;
       u.uGiro.value = Math.min(1, Math.abs(giro) * 1.6);
       u.uLuz.value.copy(LUZ).applyAxisAngle(EJE, -giro);
       u.uOjo.value.set(0, 0, 1).applyAxisAngle(EJE, -giro);
@@ -485,10 +535,21 @@ export function pinta(pared) {
       }
     }
     render.render(escena, camara);
-    if (sigue) pide();
+    if (sigue) pide(); else if (sueltas?.visible) lento();
   }
   // Solo se dibuja cuando algo cambia: nada de 60 fotogramas por segundo en reposo.
-  const pide = () => pendiente || (pendiente = true, requestAnimationFrame(cuadro));
+  // En reposo las pinceladas sueltas siguen flotando, a medio gas (unos 30 por segundo)
+  // para no gastar batería; con la pestaña oculta el navegador lo para solo.
+  let espera = 0;
+  const pide = () => {
+    if (espera) { clearTimeout(espera); espera = 0; pendiente = false; }
+    pendiente || (pendiente = true, requestAnimationFrame(cuadro));
+  };
+  const lento = () => {
+    if (pendiente) return;
+    pendiente = true;
+    espera = setTimeout(() => { espera = 0; requestAnimationFrame(cuadro); }, 20);
+  };
 
   lienzo.addEventListener('webglcontextlost', (e) => { e.preventDefault(); obras.forEach(desmonta); });
   lienzo.addEventListener('webglcontextrestored', pide);

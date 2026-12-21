@@ -32,6 +32,7 @@ export const obras = Object.entries(fichas)
     estado: ESTADOS.includes(o.estado) ? o.estado : '',
     serie: SERIES.includes(o.serie) ? o.serie : 'exposicion',
     exposicion: texto(o.exposicion),
+    destacada: o.destacada === true,
     tecnica: texto(o.tecnica),
     medidas: texto(o.medidas),
     precio: texto(o.precio),
@@ -40,6 +41,8 @@ export const obras = Object.entries(fichas)
   .filter((o) => o.visible && o.titulo && o.imagen)
   .sort(porOrden);
 
+// Las que se atraviesan en «Obra», en la página principal.
+export const seleccion = obras.filter((o) => o.destacada);
 export const serie = (cual) => obras.filter((o) => o.serie === cual);
 
 // Cada exposición es una sala propia, con su página. Sin obras, no se enseña.
@@ -68,6 +71,7 @@ export const sitio = {
   lema: texto(a.lema),
   portada: foto(a.portada?.imagen),
   artista: { titulo: texto(a.artista?.titulo), texto: texto(a.artista?.texto) },
+  proceso: { titulo: texto(a.proceso?.titulo), ...foto(a.proceso?.imagen), fases: lista(a.proceso?.fases, ['titulo', 'texto']) },
   disponible: { texto: texto(a.disponible?.texto) },
   encargos: { texto: texto(a.encargos?.texto), estado: texto(a.encargos?.estado), pasos: lista(a.encargos?.pasos, ['titulo', 'texto']) },
   preguntas: lista(a.preguntas, ['pregunta', 'respuesta']),

@@ -3,12 +3,13 @@ import { Image, Picture } from 'astro:assets';
 import Sala from '../layouts/Sala.astro';
 import Obra from '../components/Obra.astro';
 import logo from '../assets/marca/logo.png';
-import { exposiciones, serie, sitio, wa, mensaje } from '../contenido.js';
+import { exposiciones, seleccion, serie, sitio, wa, mensaje } from '../contenido.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const anchos = (img) => [480, 800, 1200, 1600].filter((w) => w < img.width).concat(img.width);
 const forma = (img) => `--r:${(img.width / img.height).toFixed(4)}`;
-const { seo, lema, portada, artista, disponible, encargos, estudio, prensa, preguntas, contacto } = sitio;
+const dos = (v) => String(v).padStart(2, '0');
+const { seo, lema, portada, artista, proceso, disponible, encargos, estudio, prensa, preguntas, contacto } = sitio;
 const [enVenta, hechos] = ['disponible', 'encargo'].map(serie);
 const redes = [
   contacto.instagram && `https://www.instagram.com/${contacto.instagram}/`,
@@ -23,7 +24,9 @@ const brief = [
 const secciones = [
   ['inicio', 'Portada', true],
   ['anna', 'Anna', artista.texto],
-  ['disponible', 'Obra', enVenta.length],
+  ['obra', 'Obra', seleccion.length > 1],
+  ['proceso', 'Proceso', proceso.imagen && proceso.fases.length],
+  ['disponible', 'En venta', enVenta.length],
   ['encargos', 'Encargos', wa],
   ['exposiciones', 'Exposiciones', exposiciones.length],
   ['estudio', 'Estudio', estudio.direccion || prensa.length],
@@ -65,6 +68,56 @@ const datos = { '@context': 'https://schema.org', '@type': 'Person', name: 'Anna
       }
     </div>
   </section>
+
+  <!-- Obra: una selección colgada en profundidad; avanzar es volar entre los cuadros. -->
+  {
+    seleccion.length > 1 && (
+      <section class="vuelo" id="obra" data-seccion="Obra" style={`--n:${seleccion.length}`}>
+        <div class="fijo">
+          <p class="sobre cabecera">Obra</p>
+          {seleccion.map((o, i) => (
+            <div class="capa pieza">
+              <figure style={forma(o.imagen)}>
+                <Picture src={o.imagen} alt={`«${o.titulo}», obra de Anna Banana`} formats={['webp']} widths={anchos(o.imagen)} sizes="(max-width: 720px) 70vw, 46vw" quality={82} loading="lazy" decoding="async" />
+                <figcaption>
+                  <p class="sobre">{dos(i + 1)} / {dos(seleccion.length)}</p>
+                  <h3>{o.titulo}</h3>
+                  {exposiciones.some((e) => e.id === o.exposicion) && <a class="lineal" href={`${base}exposicion/${o.exposicion}/#${o.id}`}>Verla en la exposición</a>}
+                </figcaption>
+              </figure>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Proceso: el cuadro se pinta con el avance, del lápiz al oro. -->
+  {
+    proceso.imagen && proceso.fases.length > 0 && (
+      <section class="proceso" id="proceso" data-seccion="Proceso" data-fase="1">
+        <div class="fijo">
+          <div class="capa entrada">
+            <div class="texto">
+              <p class="sobre">Proceso</p>
+              <h2>{proceso.titulo}</h2>
+              <ol class="fases">
+                {proceso.fases.map((f) => (
+                  <li>
+                    <h3>{f.titulo}</h3>
+                    {f.texto && <p>{f.texto}</p>}
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <figure class="destacada" style={forma(proceso.imagen)}>
+              <Picture src={proceso.imagen} alt="Un cuadro de Anna Banana, del dibujo al pan de oro" formats={['webp']} widths={anchos(proceso.imagen)} sizes="(max-width: 720px) 70vw, 60vh" quality={82} loading="lazy" decoding="async" />
+            </figure>
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   {
     enVenta.length > 0 && (

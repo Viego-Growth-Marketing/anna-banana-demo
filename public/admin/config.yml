@@ -63,6 +63,7 @@ collections:
       - { name: medidas, label: Medidas, widget: string, required: false, hint: 'Por ejemplo: 80 × 60 cm.' }
       - { name: precio, label: Precio, widget: string, required: false, hint: 'Vacío, no sale. Puedes poner «Consultar».' }
       - { name: estado, label: Estado, widget: select, required: false, options: [Disponible, Reservada, Vendida], hint: 'Déjalo vacío si no quieres indicar nada.' }
+      - { name: destacada, label: Enseñar en «Obra» de la portada, widget: boolean, default: false, required: false }
       - { name: visible, label: Mostrar en la web, widget: boolean, default: true }
 
   - name: exposiciones
@@ -100,6 +101,19 @@ collections:
             fields:
               - { name: titulo, label: Título, widget: string }
               - { name: texto, label: Presentación, widget: text }
+          - name: proceso
+            label: Proceso
+            widget: object
+            fields:
+              - { name: titulo, label: Título, widget: string }
+              - { name: imagen, label: Cuadro que se pinta, widget: image, hint: 'Mejor uno con lápiz y pan de oro a la vista.' }
+              - name: fases
+                label: Fases
+                widget: list
+                max: 3
+                fields:
+                  - { name: titulo, label: Fase, widget: string }
+                  - { name: texto, label: Explicación, widget: string, required: false }
           - name: encargos
             label: Encargos
             widget: object

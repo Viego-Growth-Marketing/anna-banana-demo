@@ -2,7 +2,11 @@
 // para entrar en un cuadro. La escena 3D (three.js) se carga aparte y es
 // prescindible: sin ella todo esto funciona igual con las fotos normales.
 const pared = document.getElementById('pared');
-const paneles = [...pared.querySelectorAll('.panel, .portal')];
+const paneles = [...pared.querySelectorAll('.panel, .portal, .vuelo, .proceso')];
+const vuelo = pared.querySelector('.vuelo');
+const piezas = vuelo ? [...vuelo.querySelectorAll('.pieza')] : [];
+const proceso = pared.querySelector('.proceso');
+const tramo = (el) => { const r = el.getBoundingClientRect(); return Math.max(0, Math.min(1, -r.left / Math.max(1, r.width - innerWidth))); };
 const portal = pared.querySelector('.portal');
 const llegada = portal?.querySelector('.llegada');
 const gl = () => document.documentElement.classList.contains('gl');
@@ -75,7 +79,7 @@ enlaces.forEach((a) =>
 );
 function ve(destino, behavior) {
   if (gl() && destino === llegada) pared.scrollTo({ left: finPortal(), behavior });
-  else destino.scrollIntoView({ behavior, inline: destino.id === 'inicio' ? 'start' : 'center', block: 'nearest' });
+  else destino.scrollIntoView({ behavior, inline: destino.offsetWidth > innerWidth ? 'start' : 'center', block: 'nearest' });
 }
 // Si se llega con un enlace a una sección (al volver de una exposición), se aparece en ella.
 const situa = () => {
@@ -97,13 +101,18 @@ function progreso() {
     llegado = !!llegada && (gl() ? p > 0.74 : llegada.getBoundingClientRect().left < centro);
     llegada?.querySelector('.texto').classList.toggle('visto', gl() ? llegado : llegada.getBoundingClientRect().left < innerWidth * 0.8);
   }
+  // Obra: qué cuadro toca. Proceso: en qué fase va la pintura.
+  const toca = vuelo ? Math.round(tramo(vuelo) * (piezas.length - 1)) : 0;
+  piezas.forEach((p, i) => p.classList.toggle('actual', i === toca));
+  if (proceso) proceso.dataset.fase = gl() ? (tramo(proceso) < 0.36 ? 1 : tramo(proceso) < 0.8 ? 2 : 3) : 0;
   const actual = paneles.find((p) => p.getBoundingClientRect().right > centro) ?? paneles.at(-1);
   const seccion = actual === portal && llegado ? llegada.dataset.seccion : actual.dataset.seccion;
   enlaces.forEach((a) => {
     const aqui = document.querySelector(a.hash).dataset.seccion === seccion;
     aqui ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
   });
-  cuenta.textContent = actual.dataset.n ? `${actual.dataset.n} / ${actual.dataset.total}` : '';
+  const dos = (v) => String(v).padStart(2, '0');
+  cuenta.textContent = actual === vuelo ? `${dos(toca + 1)} / ${dos(piezas.length)}` : actual.dataset.n ? `${actual.dataset.n} / ${actual.dataset.total}` : '';
   if (sonando && !dentro && !visible(sonando)) pausa();
 }
 const pide = () => pintado || (pintado = true, requestAnimationFrame(progreso));

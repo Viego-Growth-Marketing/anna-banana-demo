@@ -78,6 +78,7 @@ body::before {
   height: 100%;
 }
 .fijo {
+  position: relative;
   display: flex;
   height: 100%;
 }
@@ -217,6 +218,117 @@ h1 img {
 .anim .visto.visto > * {
   opacity: 1;
   transform: none;
+}
+
+/* Obra: sin 3D, una fila de cuadros; con 3D, un tramo largo en el que los cuadros
+   cuelgan en profundidad y el pie de cada uno aparece cuando le toca. */
+.vuelo,
+.proceso {
+  flex: 0 0 auto;
+  height: 100%;
+}
+.cabecera {
+  position: absolute;
+  top: 1.6rem;
+  left: clamp(1.5rem, 6vw, 6rem);
+}
+.pieza {
+  padding: 3.5rem clamp(2rem, 6vw, 6rem) calc(var(--barra) + 1.5rem);
+}
+.pieza figure {
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+  width: min(60vw, calc(var(--r) * (var(--alto) - var(--barra) - 15rem)), calc(var(--r) * 34rem));
+}
+.pieza img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--r);
+}
+.pieza figcaption {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: start;
+}
+.pieza h3 {
+  font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+  line-height: 1.1;
+  color: var(--verde);
+}
+.gl .vuelo {
+  width: calc(var(--n) * 75vw + 100vw);
+}
+.gl .pieza {
+  padding-bottom: calc(var(--barra) + 8.5rem);
+}
+.gl .pieza figcaption {
+  position: absolute;
+  left: clamp(1.5rem, 6vw, 6rem);
+  right: clamp(1.5rem, 6vw, 6rem);
+  bottom: calc(var(--barra) + 1.4rem);
+  justify-items: center;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(1rem);
+  pointer-events: none;
+  transition:
+    opacity 0.35s,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.gl .pieza.actual figcaption {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 0.12s;
+}
+
+/* Proceso: el cuadro se pinta con el avance y la fase que toca se enciende. */
+.gl .proceso {
+  width: 280vw;
+}
+.entrada .texto {
+  width: auto;
+  max-width: 30rem;
+  display: grid;
+}
+.fases {
+  display: grid;
+  gap: 1rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: fase;
+}
+.fases li {
+  counter-increment: fase;
+  transition: opacity 0.5s;
+}
+.fases h3 {
+  font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+  line-height: 1.1;
+  color: var(--verde);
+}
+.fases h3::before {
+  content: counter(fase, decimal-leading-zero);
+  margin-right: 0.9rem;
+  font: 500 0.72rem/1 var(--sans);
+  letter-spacing: 0.18em;
+  color: var(--suave);
+  vertical-align: middle;
+}
+.fases p {
+  font-size: clamp(1.05rem, 1.7vw, 1.25rem);
+  line-height: 1.4;
+}
+.proceso:not([data-fase='0']) .fases li {
+  opacity: 0.25;
+}
+.proceso[data-fase='1'] .fases li:nth-child(1),
+.proceso[data-fase='2'] .fases li:nth-child(2),
+.proceso[data-fase='3'] .fases li:nth-child(3) {
+  opacity: 1;
 }
 
 /* Cada obra ocupa lo que pide su proporción; nunca se deforma ni se recorta. */
@@ -600,9 +712,14 @@ html:not(.gl) .entrar {
   .gl .capa {
     scroll-snap-align: none;
   }
-  .llegada {
+  .llegada,
+  .pieza {
     width: 100vw;
     padding-inline: 8vw;
+  }
+  .gl .vuelo,
+  .gl .proceso {
+    scroll-snap-align: start;
   }
   .obra figure {
     margin-inline: auto;
@@ -623,6 +740,22 @@ html:not(.gl) .entrar {
   }
   .destacada {
     width: min(66vw, calc(var(--r) * (var(--alto) - var(--barra) - 23rem)));
+  }
+  .pieza figure {
+    width: min(74vw, calc(var(--r) * (var(--alto) - var(--barra) - 17rem)));
+  }
+  .proceso .destacada {
+    width: min(66vw, calc(var(--r) * (var(--alto) - var(--barra) - 30rem)));
+  }
+  .fases {
+    gap: 0.5rem;
+    margin-top: 0.2rem;
+  }
+  .fases h3 {
+    font-size: 1.35rem;
+  }
+  .fases p {
+    font-size: 1rem;
   }
   .progreso a:not([aria-current], .vuelve) {
     display: none;
@@ -673,6 +806,24 @@ html:not(.gl) .entrar {
   }
   h1 img {
     width: min(34vw, 15rem);
+  }
+  .pieza figure {
+    width: min(46vw, calc(var(--r) * (var(--alto) - var(--barra) - 4rem)));
+  }
+  .gl .pieza {
+    padding-bottom: calc(var(--barra) + 1rem);
+  }
+  .gl .pieza figcaption {
+    right: auto;
+    max-width: 24vw;
+    justify-items: start;
+    text-align: left;
+  }
+  .proceso .destacada {
+    width: min(40vw, calc(var(--r) * (var(--alto) - var(--barra) - 3rem)));
+  }
+  .fases p {
+    display: none;
   }
   .brief {
     align-items: start;

@@ -53,5 +53,23 @@
     "whatsapp": "34648912827",
     "instagram": "annabanana.studio",
     "tiktok": "annabanana.studio"
+  },
+  "proceso": {
+    "titulo": "Del lápiz al oro",
+    "imagen": "/src/assets/obras/02-entre-palmas.jpg",
+    "fases": [
+      {
+        "titulo": "Lápiz",
+        "texto": "Todo empieza dibujando a mano sobre el lino."
+      },
+      {
+        "titulo": "Color",
+        "texto": "Acrílico y acuarela, capa a capa."
+      },
+      {
+        "titulo": "Pan de oro",
+        "texto": "El oro va al final. Cambia con la luz."
+      }
+    ]
   }
 }
