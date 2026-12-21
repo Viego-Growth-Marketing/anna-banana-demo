@@ -39,10 +39,10 @@ const datos = {
 
   <section class="panel texto" data-seccion={e.titulo}>
     <p class="sobre">Fin del recorrido</p>
-    <h2>{sitio.contacto.texto ? 'Hablemos' : e.titulo}</h2>
+    <h2>{sitio.contacto.titulo}</h2>
     <p>{sitio.contacto.texto}</p>
     <ul class="enlaces">
-      {wa && <li><a class="principal" href={wa} rel="noopener">Hablar con Anna</a></li>}
+      {wa && <li><a class="principal" href={wa} rel="noopener">{sitio.contacto.boton}</a></li>}
       <li><a href={inicio}>Volver al estudio</a></li>
     </ul>
   </section>

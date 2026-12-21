@@ -1,0 +1,54 @@
+{
+  "visible": true,
+  "sobre": "Encargos",
+  "titulo": "Una obra para ti",
+  "texto": "Cuadros por encargo, retratos y murales. Cuéntame qué tienes en mente y lo vemos juntos.",
+  "estado": "",
+  "preguntas": [
+    {
+      "titulo": "Qué te gustaría",
+      "opciones": [
+        "Un cuadro",
+        "Un retrato",
+        "Un mural",
+        "Un regalo"
+      ]
+    },
+    {
+      "titulo": "Tamaño",
+      "opciones": [
+        "Pequeño",
+        "Mediano",
+        "Grande",
+        "No lo sé"
+      ]
+    },
+    {
+      "titulo": "Para cuándo",
+      "opciones": [
+        "Sin prisa",
+        "Tengo una fecha"
+      ]
+    }
+  ],
+  "boton": "Contárselo a Anna",
+  "pasos_titulo": "Cómo funciona",
+  "pasos": [
+    {
+      "titulo": "Me lo cuentas",
+      "texto": "Qué te gustaría, para dónde y para cuándo."
+    },
+    {
+      "titulo": "Boceto",
+      "texto": "Te enseño la idea antes de empezar."
+    },
+    {
+      "titulo": "Pinto",
+      "texto": "Te voy contando cómo avanza."
+    },
+    {
+      "titulo": "Entrega",
+      "texto": "En el estudio o donde me digas."
+    }
+  ]
+}

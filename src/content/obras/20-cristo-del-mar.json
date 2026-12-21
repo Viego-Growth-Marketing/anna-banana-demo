@@ -4,7 +4,7 @@
   "imagen": "/src/assets/obras/20-cristo-del-mar.jpg",
   "audio": "https://www.dropbox.com/scl/fi/jskl6a9ja5jhhpb8sstqy/Audio-20.mp3?rlkey=s0tl8b6cmtvpsj7iejrgan2lf&st=tsghdn93&raw=1",
   "visible": true,
-  "serie": "exposicion",
   "exposicion": "solo-nos-queda-el",
-  "destacada": true
+  "destacada": true,
+  "encargo": false
 }

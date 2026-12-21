@@ -4,6 +4,7 @@
   "imagen": "/src/assets/obras/03-todo-esta-escrito.jpg",
   "audio": "https://www.dropbox.com/scl/fi/iv5x5odmodgeacjrw3z7r/3.mp3?rlkey=ihepflbvc62diw13ibjlrur5u&st=kgk25cur&raw=1",
   "visible": true,
-  "serie": "exposicion",
-  "exposicion": "solo-nos-queda-el"
+  "exposicion": "solo-nos-queda-el",
+  "destacada": false,
+  "encargo": false
 }

@@ -4,6 +4,7 @@
   "imagen": "/src/assets/obras/19-la-noche-guiada.jpg",
   "audio": "https://www.dropbox.com/scl/fi/lyit4vpnxnao7mg3tej3i/Audio-19.mp3?rlkey=oaara0ttc164g6c8w8z1gp0uu&st=iupefgs2&raw=1",
   "visible": true,
-  "serie": "exposicion",
-  "exposicion": "solo-nos-queda-el"
+  "exposicion": "solo-nos-queda-el",
+  "destacada": false,
+  "encargo": false
 }

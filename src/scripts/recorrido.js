@@ -163,11 +163,11 @@ audio.addEventListener('error', () => marca(false));
 // --- Encargos: tres toques y el mensaje sale escrito -----------------------
 const brief = document.querySelector('.brief');
 brief?.addEventListener('change', () => {
-  const d = new FormData(brief);
-  const que = d.get('que');
-  const partes = [`Hola Anna, me gustaría encargarte ${que ? que.toLowerCase() : 'una obra'}.`];
-  if (d.get('tamano')) partes.push(`Tamaño: ${d.get('tamano').toLowerCase()}.`);
-  if (d.get('cuando')) partes.push(`Plazo: ${d.get('cuando').toLowerCase()}.`);
+  const partes = ['Hola Anna, me gustaría hacerte un encargo.'];
+  brief.querySelectorAll('fieldset').forEach((f) => {
+    const elegido = f.querySelector('input:checked');
+    if (elegido) partes.push(`${f.dataset.titulo}: ${elegido.value.toLowerCase()}.`);
+  });
   brief.querySelector('a').href = `${brief.dataset.whatsapp}?text=${encodeURIComponent(partes.join(' '))}`;
 });
 

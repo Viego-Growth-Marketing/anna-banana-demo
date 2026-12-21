@@ -3,6 +3,8 @@
   --tinta: #2f3a2c;
   --verde: #33503a;
   --suave: #6f705f;
+  --oro: #a8873a;
+  --azul: #3f6f9f;
   --serif: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif;
   --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --alto: 100dvh;
@@ -50,6 +52,10 @@ body::before {
   overscroll-behavior: contain;
   scrollbar-width: none;
   outline: none;
+}
+/* Con la escena 3D, los textos comparten su perspectiva: misma cámara, misma pared curva. */
+.gl #pared {
+  perspective: 1500px;
 }
 #pared::-webkit-scrollbar {
   display: none;
@@ -172,6 +178,12 @@ h1 img {
 .pista {
   margin-top: 1.5rem;
 }
+/* La estrella de pan de oro de sus cuadros, como marca de cada rótulo. */
+.sobre::before {
+  content: '✦';
+  margin-right: 0.7em;
+  color: var(--oro);
+}
 .pista span::after {
   content: '→';
   display: inline-block;
@@ -251,6 +263,10 @@ h1 img {
   display: grid;
   gap: 0.45rem;
   justify-items: start;
+}
+.pieza .acciones {
+  grid-column: auto;
+  justify-content: center;
 }
 .pieza h3 {
   font-size: clamp(1.5rem, 2.8vw, 2.2rem);
@@ -513,7 +529,7 @@ html:not(.gl) .entrar {
   display: block;
   padding: 0.5rem 0.95rem;
   border: 1px solid color-mix(in srgb, var(--verde) 35%, transparent);
-  border-radius: 99px;
+  border-radius: 2px;
   font-size: 1.1rem;
   line-height: 1.1;
   cursor: pointer;
@@ -530,8 +546,10 @@ html:not(.gl) .entrar {
 .principal {
   display: inline-block;
   margin-top: 0.4rem;
-  padding: 0.95rem 1.5rem;
-  border-radius: 99px;
+  padding: 1rem 1.6rem;
+  border-radius: 2px;
+  outline: 1px solid color-mix(in srgb, var(--verde) 45%, transparent); /* enmarcado, como un cuadro */
+  outline-offset: 3px;
   background: var(--verde);
   color: var(--lino);
   text-decoration: none;
@@ -607,17 +625,21 @@ html:not(.gl) .entrar {
 .progreso .vuelve {
   color: var(--tinta);
 }
+/* El avance, como la cenefa de rombos de sus cuadros: se va pintando de azul. */
 .linea {
   flex: 1;
-  height: 1px;
-  background: color-mix(in srgb, var(--tinta) 18%, transparent);
+  height: 9px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 9'%3E%3Cpath d='M6 .5l5 4-5 4-5-4z' fill='%232f3a2c' fill-opacity='.2'/%3E%3C/svg%3E") left center / 12px 9px repeat-x;
 }
 .linea i {
   display: block;
   height: 100%;
-  background: var(--tinta);
-  transform-origin: 0 50%;
-  transform: scaleX(var(--avance, 0));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 9'%3E%3Cpath d='M6 .5l5 4-5 4-5-4z' fill='%233f6f9f'/%3E%3C/svg%3E") left center / 12px 9px repeat-x;
+  clip-path: inset(0 calc(100% - var(--avance, 0) * 100%) 0 0);
+}
+.progreso a[aria-current]::before {
+  content: '✦ ';
+  color: var(--oro);
 }
 .cuenta {
   min-width: 4.5em;
@@ -818,6 +840,9 @@ html:not(.gl) .entrar {
     max-width: 24vw;
     justify-items: start;
     text-align: left;
+  }
+  .pieza .acciones {
+    justify-content: flex-start;
   }
   .proceso .destacada {
     width: min(40vw, calc(var(--r) * (var(--alto) - var(--barra) - 3rem)));

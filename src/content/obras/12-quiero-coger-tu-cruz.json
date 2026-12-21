@@ -4,6 +4,7 @@
   "imagen": "/src/assets/obras/12-quiero-coger-tu-cruz.jpg",
   "audio": "https://www.dropbox.com/scl/fi/ca3sweifdapzeif7zloev/Audio-12.mp3?rlkey=713sp53iykemtdirp56isgxoz&st=mr7oa20d&raw=1",
   "visible": true,
-  "serie": "exposicion",
-  "exposicion": "solo-nos-queda-el"
+  "exposicion": "solo-nos-queda-el",
+  "destacada": false,
+  "encargo": false
 }

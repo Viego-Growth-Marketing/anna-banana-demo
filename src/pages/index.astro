@@ -3,39 +3,42 @@ import { Image, Picture } from 'astro:assets';
 import Sala from '../layouts/Sala.astro';
 import Obra from '../components/Obra.astro';
 import logo from '../assets/marca/logo.png';
-import { exposiciones, seleccion, serie, sitio, wa, mensaje } from '../contenido.js';
+import { exposiciones, seleccion, enVenta, encargados, sitio, wa, mensaje } from '../contenido.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const anchos = (img) => [480, 800, 1200, 1600].filter((w) => w < img.width).concat(img.width);
 const forma = (img) => `--r:${(img.width / img.height).toFixed(4)}`;
 const dos = (v) => String(v).padStart(2, '0');
-const { seo, lema, portada, artista, proceso, disponible, encargos, estudio, prensa, preguntas, contacto } = sitio;
-const [enVenta, hechos] = ['disponible', 'encargo'].map(serie);
+const { seo, portada, artista, obra, proceso, venta, encargos, estudio, preguntas, contacto } = sitio;
 const redes = [
   contacto.instagram && `https://www.instagram.com/${contacto.instagram}/`,
   contacto.tiktok && `https://www.tiktok.com/@${contacto.tiktok}`,
 ].filter(Boolean);
-// El encargo se prepara con tres toques y sale ya escrito hacia WhatsApp.
-const brief = [
-  { nombre: 'que', titulo: 'Qué te gustaría', opciones: ['Un cuadro', 'Un retrato', 'Un mural', 'Un regalo'] },
-  { nombre: 'tamano', titulo: 'Tamaño', opciones: ['Pequeño', 'Mediano', 'Grande', 'No lo sé'] },
-  { nombre: 'cuando', titulo: 'Para cuándo', opciones: ['Sin prisa', 'Tengo una fecha'] },
-];
+// Qué secciones salen: las que Anna tiene encendidas y con contenido.
+const hay = {
+  anna: artista.visible && artista.texto,
+  obra: obra.visible && seleccion.length > 1,
+  proceso: proceso.visible && proceso.imagen && proceso.fases.length > 0,
+  venta: venta.visible && enVenta.length > 0,
+  encargos: encargos.visible && wa,
+  estudio: estudio.visible && (estudio.direccion || estudio.prensa.length > 0),
+  preguntas: preguntas.visible && preguntas.lista.length > 0,
+};
 const secciones = [
   ['inicio', 'Portada', true],
-  ['anna', 'Anna', artista.texto],
-  ['obra', 'Obra', seleccion.length > 1],
-  ['proceso', 'Proceso', proceso.imagen && proceso.fases.length],
-  ['disponible', 'En venta', enVenta.length],
-  ['encargos', 'Encargos', wa],
+  ['anna', 'Anna', hay.anna],
+  ['obra', obra.titulo, hay.obra],
+  ['proceso', proceso.sobre, hay.proceso],
+  ['venta', 'En venta', hay.venta],
+  ['encargos', encargos.sobre, hay.encargos],
   ['exposiciones', 'Exposiciones', exposiciones.length],
-  ['estudio', 'Estudio', estudio.direccion || prensa.length],
-  ['contacto', 'Contacto', true],
+  ['estudio', 'Estudio', hay.estudio],
+  ['contacto', contacto.sobre, true],
 ].filter((s) => s[2]);
 const datos = { '@context': 'https://schema.org', '@type': 'Person', name: 'Anna Banana', jobTitle: 'Pintora', url: new URL(base, Astro.site).href, sameAs: redes };
 ---
 
-<Sala titulo={seo.titulo} descripcion={seo.descripcion} imagen={portada?.imagen} secciones={secciones} datos={datos} etiqueta="Recorrido por la obra de Anna Banana">
+<Sala titulo={seo.titulo} descripcion={seo.descripcion} imagen={portada.imagen} secciones={secciones} datos={datos} etiqueta="Recorrido por la obra de Anna Banana">
   <!-- Portada: al avanzar entras en el cuadro y sales en la presentación de Anna. -->
   <section class="portal" id="inicio" data-seccion="Portada" data-llegada="Anna">
     <div class="fijo">
@@ -44,11 +47,11 @@ const datos = { '@context': 'https://schema.org', '@type': 'Person', name: 'Anna
           <h1>
             <Image src={logo} alt="Anna Banana Studio" format="webp" quality={90} widths={[480, 960]} sizes="(max-width: 720px) 62vw, 420px" loading="eager" fetchpriority="high" />
           </h1>
-          {lema && <p class="lema">«{lema}»</p>}
-          <p class="pista" aria-hidden="true"><span>Avanza y entra en el cuadro</span></p>
+          {portada.lema && <p class="lema">«{portada.lema}»</p>}
+          <p class="pista" aria-hidden="true"><span>{portada.pista}</span></p>
         </div>
         {
-          portada && (
+          portada.imagen && (
             <figure class="destacada" style={forma(portada.imagen)} data-prof={portada.prof}>
               <Picture src={portada.imagen} alt="Obra de Anna Banana" formats={['webp']} widths={anchos(portada.imagen)} sizes="(max-width: 720px) 70vw, 60vh" quality={82} loading="eager" />
             </figure>
@@ -56,10 +59,10 @@ const datos = { '@context': 'https://schema.org', '@type': 'Person', name: 'Anna
         }
       </div>
       {
-        artista.texto && (
+        hay.anna && (
           <div class="capa llegada" id="anna" data-seccion="Anna">
             <div class="texto">
-              <p class="sobre">La artista</p>
+              <p class="sobre">{artista.sobre}</p>
               <h2>{artista.titulo}</h2>
               <p>{artista.texto}</p>
             </div>
@@ -69,20 +72,25 @@ const datos = { '@context': 'https://schema.org', '@type': 'Person', name: 'Anna
     </div>
   </section>
 
-  <!-- Obra: una selección colgada en profundidad; avanzar es volar entre los cuadros. -->
+  <!-- Obra: una selección colgada en profundidad; avanzar es pasar de un cuadro al siguiente. -->
   {
-    seleccion.length > 1 && (
-      <section class="vuelo" id="obra" data-seccion="Obra" style={`--n:${seleccion.length}`}>
+    hay.obra && (
+      <section class="vuelo" id="obra" data-seccion={obra.titulo} style={`--n:${seleccion.length}`}>
         <div class="fijo">
-          <p class="sobre cabecera">Obra</p>
+          <p class="sobre cabecera">{obra.titulo}</p>
           {seleccion.map((o, i) => (
             <div class="capa pieza">
-              <figure style={forma(o.imagen)}>
+              <figure style={forma(o.imagen)} data-prof={o.prof} data-titulo={o.titulo}>
                 <Picture src={o.imagen} alt={`«${o.titulo}», obra de Anna Banana`} formats={['webp']} widths={anchos(o.imagen)} sizes="(max-width: 720px) 70vw, 46vw" quality={82} loading="lazy" decoding="async" />
                 <figcaption>
-                  <p class="sobre">{dos(i + 1)} / {dos(seleccion.length)}</p>
+                  <p class="n">{dos(i + 1)} / {dos(seleccion.length)}</p>
                   <h3>{o.titulo}</h3>
-                  {exposiciones.some((e) => e.id === o.exposicion) && <a class="lineal" href={`${base}exposicion/${o.exposicion}/#${o.id}`}>Verla en la exposición</a>}
+                  {[o.tecnica, o.medidas, o.precio].some(Boolean) && <p class="datos">{[o.tecnica, o.medidas, o.precio].filter(Boolean).join(' · ')}</p>}
+                  <p class="acciones">
+                    {o.prof && <button class="entrar" type="button">Entrar en el cuadro</button>}
+                    {o.estado && <span class="estado">{o.estado}</span>}
+                    {o.estado === 'Disponible' && wa && <a href={mensaje(`Hola Anna, me interesa «${o.titulo}».`)} rel="noopener">Preguntar</a>}
+                  </p>
                 </figcaption>
               </figure>
             </div>
@@ -94,15 +102,15 @@ const datos = { '@context': 'https://schema.org', '@type': 'Person', name: 'Anna
 
   <!-- Proceso: el cuadro se pinta con el avance, del lápiz al oro. -->
   {
-    proceso.imagen && proceso.fases.length > 0 && (
-      <section class="proceso" id="proceso" data-seccion="Proceso" data-fase="1">
+    hay.proceso && (
+      <section class="proceso" id="proceso" data-seccion={proceso.sobre} data-fase="1">
         <div class="fijo">
           <div class="capa entrada">
             <div class="texto">
-              <p class="sobre">Proceso</p>
+              <p class="sobre">{proceso.sobre}</p>
               <h2>{proceso.titulo}</h2>
               <ol class="fases">
-                {proceso.fases.map((f) => (
+                {proceso.fases.slice(0, 3).map((f) => (
                   <li>
                     <h3>{f.titulo}</h3>
                     {f.texto && <p>{f.texto}</p>}
@@ -120,44 +128,44 @@ const datos = { '@context': 'https://schema.org', '@type': 'Person', name: 'Anna
   }
 
   {
-    enVenta.length > 0 && (
-      <section class="panel texto" id="disponible" data-seccion="Obra">
-        <p class="sobre">Obra disponible</p>
-        <h2>Para tu casa</h2>
-        <p>{disponible.texto}</p>
-        {wa && <a class="lineal" href={mensaje('Hola Anna, avísame cuando tengas obra nueva.')} rel="noopener">Avísame de obra nueva</a>}
+    hay.venta && (
+      <section class="panel texto" id="venta" data-seccion="En venta">
+        <p class="sobre">{venta.sobre}</p>
+        <h2>{venta.titulo}</h2>
+        <p>{venta.texto}</p>
+        {wa && <a class="lineal" href={mensaje('Hola Anna, avísame cuando tengas obra nueva.')} rel="noopener">{venta.boton}</a>}
       </section>
     )
   }
-  {enVenta.map((o, i) => <Obra obra={o} n={i + 1} total={enVenta.length} seccion="Obra" wa={wa} pronto={i < 2} />)}
+  {hay.venta && enVenta.map((o, i) => <Obra obra={o} n={i + 1} total={enVenta.length} seccion="En venta" wa={wa} />)}
 
   {
-    wa && (
-      <section class="panel texto" id="encargos" data-seccion="Encargos">
-        <p class="sobre">Encargos{encargos.estado && ` · ${encargos.estado}`}</p>
-        <h2>Una obra para ti</h2>
+    hay.encargos && (
+      <section class="panel texto" id="encargos" data-seccion={encargos.sobre}>
+        <p class="sobre">{encargos.sobre}{encargos.estado && ` · ${encargos.estado}`}</p>
+        <h2>{encargos.titulo}</h2>
         <p>{encargos.texto}</p>
         <form class="brief" data-whatsapp={wa}>
-          {brief.map((g) => (
-            <fieldset>
+          {encargos.preguntas.map((g, i) => (
+            <fieldset data-titulo={g.titulo}>
               <legend>{g.titulo}</legend>
               {g.opciones.map((o) => (
                 <label>
-                  <input type="radio" name={g.nombre} value={o} />
+                  <input type="radio" name={`p${i}`} value={o} />
                   <span>{o}</span>
                 </label>
               ))}
             </fieldset>
           ))}
-          <a class="principal" href={mensaje('Hola Anna, me gustaría encargarte una obra.')} rel="noopener">Contárselo a Anna</a>
+          <a class="principal" href={mensaje('Hola Anna, me gustaría hacerte un encargo.')} rel="noopener">{encargos.boton}</a>
         </form>
       </section>
     )
   }
   {
-    wa && encargos.pasos.length > 0 && (
-      <section class="panel texto" data-seccion="Encargos">
-        <p class="sobre">Cómo funciona</p>
+    hay.encargos && encargos.pasos.length > 0 && (
+      <section class="panel texto" data-seccion={encargos.sobre}>
+        <p class="sobre">{encargos.pasos_titulo}</p>
         <ol class="pasos">
           {encargos.pasos.map((p) => (
             <li>
@@ -169,7 +177,7 @@ const datos = { '@context': 'https://schema.org', '@type': 'Person', name: 'Anna
       </section>
     )
   }
-  {wa && hechos.map((o, i) => <Obra obra={o} n={i + 1} total={hechos.length} seccion="Encargos" />)}
+  {hay.encargos && encargados.map((o, i) => <Obra obra={o} n={i + 1} total={encargados.length} seccion={encargos.sobre} />)}
 
   <!-- Exposiciones: cada una es una puerta. Si entras, cruzas su cuadro hasta su sala. -->
   {
@@ -188,16 +196,16 @@ const datos = { '@context': 'https://schema.org', '@type': 'Person', name: 'Anna
   }
 
   {
-    (estudio.direccion || prensa.length > 0) && (
+    hay.estudio && (
       <section class="panel texto" id="estudio" data-seccion="Estudio">
-        <p class="sobre">El estudio</p>
+        <p class="sobre">{estudio.sobre}</p>
         {estudio.direccion && <h2 class="menor">{estudio.direccion}</h2>}
         {estudio.nota && <p>{estudio.nota}</p>}
-        {wa && estudio.direccion && <a class="lineal" href={mensaje('Hola Anna, me gustaría visitar el estudio.')} rel="noopener">Pedir cita</a>}
+        {wa && estudio.direccion && <a class="lineal" href={mensaje('Hola Anna, me gustaría visitar el estudio.')} rel="noopener">{estudio.boton}</a>}
         {
-          prensa.length > 0 && (
+          estudio.prensa.length > 0 && (
             <ul class="prensa">
-              {prensa.map((p) => (
+              {estudio.prensa.map((p) => (
                 <li>
                   <span class="sobre">{p.medio}</span>
                   <a href={p.url} rel="noopener">{p.titulo || 'Leer'}</a>
@@ -211,11 +219,11 @@ const datos = { '@context': 'https://schema.org', '@type': 'Person', name: 'Anna
   }
 
   {
-    preguntas.length > 0 && (
+    hay.preguntas && (
       <section class="panel texto" data-seccion="Estudio">
-        <p class="sobre">Preguntas frecuentes</p>
+        <p class="sobre">{preguntas.sobre}</p>
         <dl class="preguntas">
-          {preguntas.map((q) => (
+          {preguntas.lista.map((q) => (
             <>
               <dt>{q.pregunta}</dt>
               <dd>{q.respuesta}</dd>
@@ -226,15 +234,14 @@ const datos = { '@context': 'https://schema.org', '@type': 'Person', name: 'Anna
     )
   }
 
-  <section class="panel texto" id="contacto" data-seccion="Contacto">
-    <p class="sobre">Contacto</p>
-    <h2>Hablemos</h2>
+  <section class="panel texto" id="contacto" data-seccion={contacto.sobre}>
+    <p class="sobre">{contacto.sobre}</p>
+    <h2>{contacto.titulo}</h2>
     <p>{contacto.texto}</p>
     <ul class="enlaces">
-      {wa && <li><a class="principal" href={wa} rel="noopener">Hablar con Anna</a></li>}
+      {wa && <li><a class="principal" href={wa} rel="noopener">{contacto.boton}</a></li>}
       {contacto.instagram && <li><a href={redes[0]} rel="noopener">Instagram</a></li>}
       {contacto.tiktok && <li><a href={redes[redes.length - 1]} rel="noopener">TikTok</a></li>}
     </ul>
-    {wa && <a class="lineal" href={mensaje('Hola Anna, avísame cuando tengas obra nueva.')} rel="noopener">Avísame cuando haya obra nueva</a>}
   </section>
 </Sala>

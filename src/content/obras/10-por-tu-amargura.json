@@ -4,6 +4,7 @@
   "imagen": "/src/assets/obras/10-por-tu-amargura.jpg",
   "audio": "https://www.dropbox.com/scl/fi/3c2utd2aqu5vyqinccc8f/Audio-10.mp3?rlkey=n8blakova1oawjw00i3rbwpc3&st=flktuomt&raw=1",
   "visible": true,
-  "serie": "exposicion",
-  "exposicion": "solo-nos-queda-el"
+  "exposicion": "solo-nos-queda-el",
+  "destacada": false,
+  "encargo": false
 }

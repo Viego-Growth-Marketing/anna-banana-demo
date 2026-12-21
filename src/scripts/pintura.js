@@ -174,7 +174,7 @@ const sueltaVertice = /* glsl */ `
     float cerca = uRaton.z * exp(-dot(d, d) * 10.0);
     gl_Position.xy += normalize(d + 0.0001) * vec2(1.0 / uAspecto, 1.0) * cerca * 0.1 * gl_Position.w;
     vGira = uTiempo * (rasgo.x - 0.5) * 0.45 + cerca * 2.5;
-    gl_PointSize = rasgo.y * uRatio * uFondo / max(-mv.z, 40.0);
+    gl_PointSize = min(rasgo.y * uRatio * uFondo / max(-mv.z, 40.0) * (1.0 + abs(uVaiven) * 3.0), 420.0); // con velocidad se estiran
   }`;
 const sueltaFragmento = /* glsl */ `
   precision highp float;
@@ -184,12 +184,13 @@ const sueltaFragmento = /* glsl */ `
   varying float vGira;
   ${RUIDO}
   void main() {
-    float a = vSemilla * 6.283 + uVaiven * 2.2 + vGira;
+    float prisa = clamp(abs(uVaiven) * 3.2, 0.0, 1.0); // al correr se tumban y se alargan, como un barrido
+    float a = mix(vSemilla * 6.283 + vGira, 0.0, prisa);
     vec2 q = gl_PointCoord - 0.5;
     q = vec2(q.x * cos(a) - q.y * sin(a), q.x * sin(a) + q.y * cos(a));
     float cerdas = ruido(vec2(q.y * 22.0 + vSemilla * 40.0, q.x * 2.0));
     float borde = 0.48 - 0.16 * ruido(q * 6.0 + vSemilla * 30.0);
-    float d = length(q * vec2(1.0, 3.6));
+    float d = length(q * vec2(1.0, mix(3.6, 9.0, prisa)));
     if (d > borde) discard;
     gl_FragColor = vec4(vColor * (0.88 + 0.2 * cerdas), (0.3 + 0.35 * vSemilla) * smoothstep(borde, borde * 0.6, d) * (0.75 + 0.25 * cerdas));
   }`;
@@ -226,6 +227,7 @@ export function pinta(pared) {
     rejilla.setAttribute('uv', new BufferAttribute(uv, 2));
     rejilla.setAttribute('position', new BufferAttribute(new Float32Array(LADO * LADO * 3), 3));
   }
+  const tablas = [...pared.querySelectorAll('.panel.texto, .panel.obra figcaption')];
   const raton = { x: -1, y: -1, nx: 0, ny: 0 };
   const mira = new Vector2();
   let ancho = 0, alto = 0, pendiente = false, antes = 0, xAntes = pared.scrollLeft, vaiven = 0, abierta = null, cruzando = null, paleta = null, sueltas = null;
@@ -342,15 +344,18 @@ export function pinta(pared) {
     const largo = pared.scrollWidth;
     const portal = pared.querySelector('.portal');
     const salida = portal ? portal.offsetLeft + portal.offsetWidth - ancho / 2 : 0; // donde sales del cuadro
-    const n = Math.min(tactil ? 420 : 900, Math.round((largo / ancho) * (tactil ? 5 : 8)));
+    const n = Math.min(tactil ? 420 : 900, Math.round((largo / ancho) * (tactil ? 6 : 10)));
+    // Los pasos de una sección a otra: ahí se juntan, también cerca de la cámara, y se cruzan al pasar.
+    const pasos = [...pared.children].filter((el, i, todos) => i && el.dataset.seccion && el.dataset.seccion !== todos[i - 1].dataset.seccion).map((el) => el.offsetLeft);
     const pos = new Float32Array(n * 3), tinta = new Float32Array(n * 3), rasgo = new Float32Array(n * 2);
     let semilla = 7;
     const azar = () => ((semilla = (semilla * 16807) % 2147483647) - 1) / 2147483646; // siempre el mismo reparto
     for (let i = 0; i < n; i++) {
       const junto = portal && i < n / 4; // una de cada cuatro te espera al salir del cuadro
-      const x = junto ? salida + (azar() - 0.5) * ancho * 1.5 : mezcla(portal ? ancho * 1.1 : ancho * 0.3, largo, azar());
-      const z = mezcla(-820, 260, azar() * azar());
-      const banda = (azar() < 0.5 ? -1 : 1) * mezcla(0.33, 0.5, azar()) * alto;
+      const umbral = !junto && pasos.length && i < n * 0.62;
+      const x = junto ? salida + (azar() - 0.5) * ancho * 1.5 : umbral ? pasos[i % pasos.length] + (azar() - 0.5) * ancho * 0.17 : mezcla(portal ? ancho * 1.1 : ancho * 0.3, largo, azar());
+      const z = umbral ? mezcla(-820, 640, azar()) : mezcla(-820, 260, azar() * azar());
+      const banda = umbral ? (azar() - 0.5) * alto * 0.96 : (azar() < 0.5 ? -1 : 1) * mezcla(0.33, 0.5, azar()) * alto;
       pos.set([x, (banda * (FONDO - z)) / FONDO + (banda < 0 ? alto * 0.06 : 0), z], i * 3);
       tinta.set(paleta[Math.floor(azar() * paleta.length)], i * 3);
       rasgo.set([azar(), mezcla(30, 120, azar() * azar())], i * 2);
@@ -472,19 +477,23 @@ export function pinta(pared) {
         o.meta = Math.max(o.meta, limita((ancho * 0.96 - r.left) / (ancho * (tactil ? 0.55 : 0.5)), 0, 1));
         o.pinta += (o.meta - o.pinta) * (1 - Math.exp(-dt * 1.9));
         if (o.meta - o.pinta > 0.002) sigue = true; else o.pinta = o.meta;
+      }
+      if (!o.portal && !o.proceso) {
         // Abierta: ocupa la pantalla, se separa en profundidad y se deja mirar por dentro.
         o.dentro = limita(o.dentro + (es ? dt : -dt) / 1.1, 0, 1);
         if (o.dentro > 0 && (es || o.dentro < 1)) sigue = true;
         if (es) sigue = true; // dentro, el cuadro respira
         const e = suave(0, 1, o.dentro);
         hondo = e;
+        niebla *= 1 - e;
+        if (e > 0.01) fuera = false;
         cx = mezcla(cx, 0, e);
         cy = mezcla(cy, alto * 0.035, e);
         escala = mezcla(1, Math.min((ancho * 0.94) / r.width, (alto * 0.8) / r.height), e);
         giro = mezcla(giro, raton.nx * 0.5 + Math.sin(t * 0.45) * 0.09, e);
         giroX = e * (raton.ny * 0.32 + Math.cos(t * 0.37) * 0.04);
         abreP = e * Math.min(r.width, r.height) * escala * 0.62;
-        fondo = e * 40;
+        fondo = mezcla(fondo, 40, e);
         // Puerta de una exposición: el cuadro llena la pantalla, se abre y lo cruzas.
         if (o === cruzando) { o.cruza = Math.min(1, o.cruza + dt / 1.25); sigue = o.cruza < 1 || sigue; }
         if (o.cruza) {
@@ -533,6 +542,13 @@ export function pinta(pared) {
       } else if (hondo > 0.12) {
         o.malla.visible = true; // sin pinceladas todavía: se queda el lienzo
       }
+    }
+    // La pared curva también dobla los textos: lo que entra o sale gira igual que los lienzos.
+    for (const el of tablas) {
+      const lado = (el.offsetLeft + el.offsetWidth / 2 - x - ancho / 2) / (ancho / 2);
+      const g = Math.abs(lado) > 2.6 ? 0 : -Math.sign(lado) * suave(0.22, 1.5, Math.abs(lado)) * 1.05 + vaiven;
+      const giro = Math.abs(g) < 0.003 ? '' : `rotateY(${g.toFixed(3)}rad)`;
+      if (el.dataset.giro !== giro) el.style.transform = el.dataset.giro = giro;
     }
     render.render(escena, camara);
     if (sigue) pide(); else if (sueltas?.visible) lento();

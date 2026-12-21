@@ -4,6 +4,7 @@
   "imagen": "/src/assets/obras/18-como-nina-fiel.jpg",
   "audio": "https://www.dropbox.com/scl/fi/htl3v4bqvm5j237jtrr7l/Audio-18.mp3?rlkey=pv7h8w7ebmu9cmostsu5sr6nw&st=yqv8ib58&raw=1",
   "visible": true,
-  "serie": "exposicion",
-  "exposicion": "solo-nos-queda-el"
+  "exposicion": "solo-nos-queda-el",
+  "destacada": false,
+  "encargo": false
 }

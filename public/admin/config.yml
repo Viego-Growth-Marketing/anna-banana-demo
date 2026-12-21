@@ -1,4 +1,6 @@
 # yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+# El panel de Anna. Pensado para el móvil: fichas cortas, una por sección, con
+# su icono, y las obras con miniatura. Todo lo que se ve en la web sale de aquí.
 backend:
   name: github
   repo: Viego-Growth-Marketing/anna-banana-demo
@@ -11,6 +13,8 @@ backend:
     deleteMedia: 'Imagen eliminada: {{path}}'
 
 app_title: Anna Banana
+logo:
+  src: https://viego-growth-marketing.github.io/anna-banana-demo/admin/icono.png
 site_url: https://viego-growth-marketing.github.io/anna-banana-demo/
 
 media_folder: /src/assets/obras
@@ -33,137 +37,196 @@ collections:
   - name: obras
     label: Obras
     label_singular: Obra
+    icon: palette
+    description: 'Todos tus cuadros. En cada uno decides dónde sale: en **Obra** de la portada, en una exposición, a la venta o como encargo.'
     folder: /src/content/obras
     format: json
     slug: '{{titulo}}'
     reorder: true
     summary: '{{titulo}}'
+    thumbnail: imagen
     fields:
       - { name: titulo, label: Título, widget: string }
-      - name: serie
-        label: Dónde se enseña
-        widget: select
-        default: exposicion
-        options:
-          - { label: 'Exposición', value: exposicion }
-          - { label: 'Obra disponible', value: disponible }
-          - { label: 'Encargo realizado', value: encargo }
+      - { name: imagen, label: Foto del cuadro, widget: image, hint: 'Sube la foto tal cual, cuanto más grande mejor. Se comprime sola.' }
+      - { name: destacada, label: Enseñar en «Obra» de la portada, widget: boolean, default: false, required: false, hint: 'Los cuadros por los que se pasa volando. Entre 4 y 8 queda bien.' }
       - name: exposicion
-        label: Exposición a la que pertenece
+        label: Exposición
         widget: relation
         collection: exposiciones
         value_field: '{{slug}}'
         display_fields: [titulo]
         search_fields: [titulo]
         required: false
-        hint: 'Solo si arriba has elegido «Exposición».'
-      - { name: imagen, label: Foto del cuadro, widget: image, hint: 'Sube la foto tal cual, cuanto más grande mejor. Se comprime sola.' }
-      - { name: audio, label: Enlace del audio, widget: string, required: false, pattern: ['^https://', 'Tiene que empezar por https://'] }
+        hint: 'Solo si este cuadro cuelga en una exposición.'
+      - { name: estado, label: Estado, widget: select, required: false, options: [Disponible, Reservada, Vendida], hint: 'Con «Disponible» sale también en la sección de venta. Vacío, no se indica nada.' }
       - { name: tecnica, label: Técnica, widget: string, required: false, hint: 'Por ejemplo: acrílico y pan de oro sobre lino.' }
       - { name: medidas, label: Medidas, widget: string, required: false, hint: 'Por ejemplo: 80 × 60 cm.' }
       - { name: precio, label: Precio, widget: string, required: false, hint: 'Vacío, no sale. Puedes poner «Consultar».' }
-      - { name: estado, label: Estado, widget: select, required: false, options: [Disponible, Reservada, Vendida], hint: 'Déjalo vacío si no quieres indicar nada.' }
-      - { name: destacada, label: Enseñar en «Obra» de la portada, widget: boolean, default: false, required: false }
+      - { name: encargo, label: Fue un encargo, widget: boolean, default: false, required: false, hint: 'Sale como ejemplo en la sección de encargos.' }
+      - { name: audio, label: Enlace del audio, widget: string, required: false, pattern: ['^https://', 'Tiene que empezar por https://'], hint: 'La audioguía de este cuadro, si la tiene.' }
       - { name: visible, label: Mostrar en la web, widget: boolean, default: true }
 
   - name: exposiciones
     label: Exposiciones
     label_singular: Exposición
+    icon: museum
+    description: 'Cada exposición tiene su sala en la web. Sus cuadros se eligen en la ficha de cada obra.'
     folder: /src/content/exposiciones
     format: json
     slug: '{{titulo}}'
     reorder: true
     summary: '{{titulo}}'
+    thumbnail: portada
     fields:
       - { name: titulo, label: Título, widget: string }
       - { name: lugar, label: Lugar y fecha, widget: string, required: false }
       - { name: texto, label: Presentación, widget: text }
+      - { name: portada, label: Cuadro de entrada, widget: image, required: false, hint: 'El cuadro que hace de puerta. Sin ninguno, se usa el primero de la exposición.' }
       - { name: audio, label: Enlace del audio de introducción, widget: string, required: false, pattern: ['^https://', 'Tiene que empezar por https://'] }
-      - { name: portada, label: Cuadro de entrada, widget: image, hint: 'El cuadro que hace de puerta. Si no pones ninguno, se usa el primero de la exposición.' }
       - { name: visible, label: Mostrar en la web, widget: boolean, default: true }
 
-  - name: ajustes
-    label: Textos de la web
-    files:
-      - name: sitio
-        label: Textos y contacto
-        file: /src/content/ajustes/sitio.json
+# Una ficha por sección de la web, en el orden en que se recorren.
+singletons:
+  - name: portada
+    label: Portada
+    icon: home
+    file: /src/content/ajustes/portada.json
+    fields:
+      - { name: imagen, label: Cuadro en el que se entra, widget: image }
+      - { name: lema, label: Frase, widget: string, required: false }
+      - { name: pista, label: Indicación para avanzar, widget: string, required: false, hint: 'Por ejemplo: «Desliza».' }
+  - name: artista
+    label: Sobre ti
+    icon: person
+    file: /src/content/ajustes/artista.json
+    fields:
+      - { name: visible, label: Mostrar esta sección, widget: boolean, default: true }
+      - { name: sobre, label: Rótulo, widget: string, required: false }
+      - { name: titulo, label: Título, widget: string }
+      - { name: texto, label: Presentación, widget: text }
+  - name: obra
+    label: Obra
+    icon: photo_library
+    file: /src/content/ajustes/obra.json
+    fields:
+      - { name: visible, label: Mostrar esta sección, widget: boolean, default: true, hint: 'Los cuadros se eligen en **Obras**, marcando «Enseñar en Obra de la portada».' }
+      - { name: titulo, label: Nombre de la sección, widget: string, required: false }
+  - name: proceso
+    label: Proceso
+    icon: brush
+    file: /src/content/ajustes/proceso.json
+    fields:
+      - { name: visible, label: Mostrar esta sección, widget: boolean, default: true }
+      - { name: sobre, label: Rótulo, widget: string, required: false }
+      - { name: titulo, label: Título, widget: string }
+      - { name: imagen, label: Cuadro que se pinta, widget: image, hint: 'Mejor uno con lápiz y pan de oro a la vista.' }
+      - name: fases
+        label: Fases
+        label_singular: Fase
+        widget: list
+        max: 3
+        collapsed: auto
+        summary: '{{titulo}}'
         fields:
-          - { name: lema, label: Frase de la portada, widget: string, required: false }
-          - name: portada
-            label: Portada
-            widget: object
-            fields:
-              - { name: imagen, label: Cuadro en el que se entra, widget: image }
-          - name: artista
-            label: La artista
-            widget: object
-            fields:
-              - { name: titulo, label: Título, widget: string }
-              - { name: texto, label: Presentación, widget: text }
-          - name: proceso
-            label: Proceso
-            widget: object
-            fields:
-              - { name: titulo, label: Título, widget: string }
-              - { name: imagen, label: Cuadro que se pinta, widget: image, hint: 'Mejor uno con lápiz y pan de oro a la vista.' }
-              - name: fases
-                label: Fases
-                widget: list
-                max: 3
-                fields:
-                  - { name: titulo, label: Fase, widget: string }
-                  - { name: texto, label: Explicación, widget: string, required: false }
-          - name: encargos
-            label: Encargos
-            widget: object
-            fields:
-              - { name: texto, label: Texto, widget: text }
-              - name: pasos
-                label: Cómo funciona
-                widget: list
-                required: false
-                fields:
-                  - { name: titulo, label: Paso, widget: string }
-                  - { name: texto, label: Explicación, widget: string, required: false }
-              - { name: estado, label: Estado de la lista, widget: string, required: false, hint: 'Por ejemplo: «Lista abierta» o «Próximos huecos en agosto». Vacío, no sale.' }
-          - name: disponible
-            label: Obra disponible
-            widget: object
-            fields:
-              - { name: texto, label: Texto, widget: text, required: false }
-          - name: preguntas
-            label: Preguntas frecuentes
-            widget: list
-            required: false
-            fields:
-              - { name: pregunta, label: Pregunta, widget: string }
-              - { name: respuesta, label: Respuesta, widget: text }
-          - name: estudio
-            label: Estudio
-            widget: object
-            fields:
-              - { name: direccion, label: Dirección, widget: string, required: false }
-              - { name: nota, label: Nota, widget: string, required: false }
-          - name: prensa
-            label: Prensa
-            widget: list
-            required: false
-            fields:
-              - { name: medio, label: Medio, widget: string }
-              - { name: titulo, label: Titular, widget: string, required: false }
-              - { name: url, label: Enlace, widget: string, pattern: ['^https://', 'Tiene que empezar por https://'] }
-          - name: contacto
-            label: Contacto
-            widget: object
-            fields:
-              - { name: texto, label: Texto, widget: text }
-              - { name: whatsapp, label: WhatsApp, widget: string, hint: 'Con el 34 delante y sin espacios', pattern: ['^[0-9]{9,15}$', 'Solo números'] }
-              - { name: instagram, label: Usuario de Instagram, widget: string, required: false }
-              - { name: tiktok, label: Usuario de TikTok, widget: string, required: false }
-          - name: seo
-            label: Google
-            widget: object
-            fields:
-              - { name: titulo, label: Título de la página, widget: string }
-              - { name: descripcion, label: Descripción, widget: text }
+          - { name: titulo, label: Fase, widget: string }
+          - { name: texto, label: Explicación, widget: string, required: false }
+  - name: venta
+    label: Obra en venta
+    icon: sell
+    file: /src/content/ajustes/venta.json
+    fields:
+      - { name: visible, label: Mostrar esta sección, widget: boolean, default: true, hint: 'Solo sale si hay algún cuadro con estado «Disponible».' }
+      - { name: sobre, label: Rótulo, widget: string, required: false }
+      - { name: titulo, label: Título, widget: string, required: false }
+      - { name: texto, label: Texto, widget: text, required: false }
+      - { name: boton, label: Texto del enlace, widget: string, required: false }
+  - name: encargos
+    label: Encargos
+    icon: edit_note
+    file: /src/content/ajustes/encargos.json
+    fields:
+      - { name: visible, label: Mostrar esta sección, widget: boolean, default: true }
+      - { name: sobre, label: Rótulo, widget: string, required: false }
+      - { name: titulo, label: Título, widget: string, required: false }
+      - { name: texto, label: Texto, widget: text }
+      - { name: estado, label: Estado de la lista, widget: string, required: false, hint: 'Por ejemplo: «Lista abierta» o «Próximos huecos en agosto». Vacío, no sale.' }
+      - name: preguntas
+        label: Preguntas al cliente
+        label_singular: Pregunta
+        widget: list
+        collapsed: auto
+        summary: '{{titulo}}'
+        hint: 'Lo que elija llega escrito a tu WhatsApp.'
+        fields:
+          - { name: titulo, label: Pregunta, widget: string }
+          - { name: opciones, label: Respuestas, label_singular: Respuesta, widget: list, field: { name: opcion, label: Respuesta, widget: string } }
+      - { name: boton, label: Texto del botón, widget: string, required: false }
+      - { name: pasos_titulo, label: Rótulo de los pasos, widget: string, required: false }
+      - name: pasos
+        label: Cómo funciona
+        label_singular: Paso
+        widget: list
+        required: false
+        collapsed: auto
+        summary: '{{titulo}}'
+        fields:
+          - { name: titulo, label: Paso, widget: string }
+          - { name: texto, label: Explicación, widget: string, required: false }
+  - name: estudio
+    label: Estudio y prensa
+    icon: storefront
+    file: /src/content/ajustes/estudio.json
+    fields:
+      - { name: visible, label: Mostrar esta sección, widget: boolean, default: true }
+      - { name: sobre, label: Rótulo, widget: string, required: false }
+      - { name: direccion, label: Dirección, widget: string, required: false }
+      - { name: nota, label: Nota, widget: string, required: false }
+      - { name: boton, label: Texto del enlace para pedir cita, widget: string, required: false }
+      - name: prensa
+        label: Prensa
+        label_singular: Noticia
+        widget: list
+        required: false
+        collapsed: auto
+        summary: '{{medio}}'
+        fields:
+          - { name: medio, label: Medio, widget: string }
+          - { name: titulo, label: Titular, widget: string, required: false }
+          - { name: url, label: Enlace, widget: string, pattern: ['^https://', 'Tiene que empezar por https://'] }
+  - name: preguntas
+    label: Preguntas frecuentes
+    icon: help
+    file: /src/content/ajustes/preguntas.json
+    fields:
+      - { name: visible, label: Mostrar esta sección, widget: boolean, default: true, hint: 'Solo sale si hay alguna pregunta.' }
+      - { name: sobre, label: Rótulo, widget: string, required: false }
+      - name: lista
+        label: Preguntas
+        label_singular: Pregunta
+        widget: list
+        required: false
+        collapsed: auto
+        summary: '{{pregunta}}'
+        fields:
+          - { name: pregunta, label: Pregunta, widget: string }
+          - { name: respuesta, label: Respuesta, widget: text }
+  - name: contacto
+    label: Contacto
+    icon: chat
+    file: /src/content/ajustes/contacto.json
+    fields:
+      - { name: sobre, label: Rótulo, widget: string, required: false }
+      - { name: titulo, label: Título, widget: string, required: false }
+      - { name: texto, label: Texto, widget: text }
+      - { name: boton, label: Texto del botón, widget: string, required: false }
+      - { name: whatsapp, label: WhatsApp, widget: string, hint: 'Con el 34 delante y sin espacios.', pattern: ['^[0-9]{9,15}$', 'Solo números'] }
+      - { name: instagram, label: Usuario de Instagram, widget: string, required: false }
+      - { name: tiktok, label: Usuario de TikTok, widget: string, required: false }
+  - divider: true
+  - name: seo
+    label: Cómo sales en Google
+    icon: search
+    file: /src/content/ajustes/seo.json
+    fields:
+      - { name: titulo, label: Título de la página, widget: string }
+      - { name: descripcion, label: Descripción, widget: text }
