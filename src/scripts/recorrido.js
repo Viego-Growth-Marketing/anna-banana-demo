@@ -78,8 +78,7 @@ enlaces.forEach((a) =>
   }),
 );
 function ve(destino, behavior) {
-  if (gl() && destino === llegada) pared.scrollTo({ left: finPortal(), behavior });
-  else destino.scrollIntoView({ behavior, inline: destino.offsetWidth > innerWidth ? 'start' : 'center', block: 'nearest' });
+  destino.scrollIntoView({ behavior, inline: destino.offsetWidth > innerWidth ? 'start' : 'center', block: 'nearest' });
 }
 // Si se llega con un enlace a una sección (al volver de una exposición), se aparece en ella.
 const situa = () => {
@@ -98,8 +97,8 @@ function progreso() {
     const p = Math.max(0, Math.min(1, -r.left / Math.max(1, r.width - innerWidth)));
     portal.style.setProperty('--p', p.toFixed(3));
     // Con la escena 3D sales del cuadro al final del tramo; sin ella, la presentación es el panel siguiente.
-    llegado = !!llegada && (gl() ? p > 0.74 : llegada.getBoundingClientRect().left < centro);
-    llegada?.querySelector('.texto').classList.toggle('visto', gl() ? llegado : llegada.getBoundingClientRect().left < innerWidth * 0.8);
+    llegado = !!llegada && llegada.getBoundingClientRect().left < centro;
+    if (llegada?.getBoundingClientRect().left < innerWidth * 0.8) llegada.querySelector('.texto').classList.add('visto');
   }
   // Obra: qué cuadro toca. Proceso: en qué fase va la pintura.
   const toca = vuelo ? Math.round(tramo(vuelo) * (piezas.length - 1)) : 0;
@@ -254,6 +253,6 @@ if (!quieto.matches) {
         }
         pide();
       })
-      .catch((e) => console.warn('Sin escena 3D:', e));
+      .catch((e) => (document.documentElement.classList.add('lista'), console.warn('Sin escena 3D:', e)));
   'requestIdleCallback' in window ? requestIdleCallback(carga, { timeout: 1500 }) : setTimeout(carga, 300);
 }

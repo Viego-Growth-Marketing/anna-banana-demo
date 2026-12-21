@@ -79,7 +79,6 @@ body::before {
    dos paneles normales, uno detrás de otro. */
 .portal {
   --p: 0;
-  --sale: clamp(0, (var(--p) - 0.74) * 5, 1);
   flex: 0 0 auto;
   height: 100%;
 }
@@ -109,32 +108,32 @@ body::before {
   display: grid;
   width: min(100%, 34rem);
 }
-.gl .portal {
-  width: 300vw;
-}
-.gl .fijo {
+/* Los tramos largos (Obra y Proceso): su contenido se queda fijo mientras el avance hace lo suyo. */
+.gl .vuelo .fijo,
+.gl .proceso .fijo {
   position: sticky;
   left: 0;
   width: 100vw;
   display: grid;
 }
-.gl .capa {
+.gl .vuelo .capa,
+.gl .proceso .capa {
   grid-area: 1 / 1;
   width: 100vw;
 }
-.gl .llegada {
-  pointer-events: none;
-  opacity: var(--sale);
-  transform: scale(calc(1.3 - 0.3 * var(--sale)));
+/* La página abre dentro del cuadro: hasta que la cámara retrocede, ni marca ni foto. */
+.anim .marca {
+  transition: opacity 1.4s;
+}
+.anim:not(.lista) .marca,
+.anim:not(.lista) .portal .destacada img {
+  opacity: 0;
 }
 .marca {
   display: grid;
   justify-items: center;
   gap: 1.25rem;
   text-align: center;
-}
-.gl .marca {
-  opacity: calc(1 - var(--p) * 6);
 }
 .destacada {
   margin: 0;
@@ -728,10 +727,8 @@ html:not(.gl) .entrar {
   .capa {
     scroll-snap-align: center;
   }
-  .gl .portal {
-    scroll-snap-align: start;
-  }
-  .gl .capa {
+  .gl .vuelo .capa,
+  .gl .proceso .capa {
     scroll-snap-align: none;
   }
   .llegada,

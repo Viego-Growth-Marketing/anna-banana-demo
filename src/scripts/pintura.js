@@ -297,7 +297,8 @@ export function pinta(pared) {
 
   // Prepara las pinceladas de una obra: necesita su mapa de profundidad.
   async function abre(o) {
-    if (o.nube || o.abriendo || !o.malla || !o.figura.dataset.prof) return;
+    if (!o.figura.dataset.prof) o.sinNube = true;
+    if (o.nube || o.abriendo || !o.malla || o.sinNube) return;
     o.abriendo = true;
     try {
       const mapa = await createImageBitmap(await (await fetch(o.figura.dataset.prof)).blob());
@@ -313,7 +314,7 @@ export function pinta(pared) {
       o.nube.visible = false;
       escena.add(o.nube);
       pide();
-    } catch { /* sin mapa, la obra se queda plana */ }
+    } catch { o.sinNube = true; /* sin mapa, la obra se queda plana */ }
     o.abriendo = false;
   }
 
@@ -428,25 +429,24 @@ export function pinta(pared) {
       let giro = -Math.sign(lado) * suave(0.22, 1.5, Math.abs(lado)) * 1.05 + vaiven;
 
       if (o.portal) {
-        // La obra de portada se acerca de frente mientras se pinta…
-        o.entrada = Math.max(0, o.entrada - dt / 2.8);
+        // La página abre dentro del cuadro de portada, entre sus pinceladas, y la cámara
+        // retrocede hasta verlo entero, colgado en la pared.
+        if (o.entrada === 1 && (o.sinNube || r.right < 0 || r.left > ancho)) o.entrada = 0; // sin pinceladas o fuera de vista: sin entrada
+        if (o.nube) o.entrada = Math.max(0, o.entrada - dt / 3.4);
         const e = suave(0, 1, 1 - o.entrada);
-        fondo = (1 - e) * -220;
-        giroX = (1 - e) * -0.12;
-        o.pinta = Math.max(o.pinta, suave(0.04, 1, e));
-        if (o.entrada > 0) sigue = true;
-        // …y al avanzar, se abre y la atraviesas.
-        const pr = o.portal.getBoundingClientRect();
-        const p = e < 1 ? 0 : limita(-pr.left / Math.max(1, pr.width - ancho), 0, 1);
+        const p = (1 - e) * 0.6;
         const centra = suave(0, 0.3, p);
-        hondo = suave(0, 0.2, p);
+        o.pinta = 1;
+        hondo = o.nube ? suave(0, 0.2, p) : 1; // hasta que están las pinceladas no se enseña nada
         cx = mezcla(cx, 0, centra);
         cy = mezcla(cy, 0, centra);
         escala = mezcla(1, Math.max(ancho / r.width, alto / r.height) * 1.08, centra);
         giro = mezcla(giro, raton.nx * 0.12, centra);
-        giroX = mezcla(giroX, raton.ny * 0.08, centra);
+        giroX = centra * raton.ny * 0.08;
         abreP = suave(0, 0.5, p) * 1900;
-        fondo += Math.pow(limita((p - 0.08) / 0.92, 0, 1), 1.35) * (FONDO + 1250);
+        fondo = Math.pow(limita((p - 0.08) / 0.92, 0, 1), 1.35) * (FONDO + 1250);
+        if (o.entrada > 0) sigue = true;
+        if (o.entrada < 0.3) document.documentElement.classList.add('lista'); // ya se ve el cuadro: entra la marca
       } else if (o.vuelo) {
         // Obra: los cuadros cuelgan uno detrás de otro. El que toca está de frente; al avanzar
         // llena la pantalla, se deshace en pinceladas, lo atraviesas y detrás te espera el siguiente.
@@ -542,7 +542,7 @@ export function pinta(pared) {
         v.uAbre.value = abreP;
         v.uCentro.value = 0.38 * suave(0.12, 0.45, hondo); // al abrirse, lo lejano retrocede y lo cercano viene
         v.uTam.value = ((r.width * escala) / LADO) * 2.2 * render.getPixelRatio() * suave(0, 0.12, hondo);
-      } else if (hondo > 0.12) {
+      } else if (hondo > 0.12 && !(o.portal && o.entrada === 1)) {
         o.malla.visible = true; // sin pinceladas todavía: se queda el lienzo
       }
     }

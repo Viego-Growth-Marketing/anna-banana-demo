@@ -31,6 +31,7 @@ const url = new URL(ruta, raiz);
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document.documentElement.classList.add('anim');
         setTimeout(function () { window.__vivo || document.documentElement.classList.remove('anim'); }, 4000);
+        setTimeout(function () { document.documentElement.classList.add('lista'); }, 6000); // por si la escena no llega a arrancar
       }
     </script>
   </head>
