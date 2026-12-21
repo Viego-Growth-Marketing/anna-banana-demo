@@ -48,7 +48,7 @@ collections:
     fields:
       - { name: titulo, label: Título, widget: string }
       - { name: imagen, label: Foto del cuadro, widget: image, hint: 'Sube la foto tal cual, cuanto más grande mejor. Se comprime sola.' }
-      - { name: destacada, label: Enseñar en «Obra» de la portada, widget: boolean, default: false, required: false, hint: 'Los cuadros por los que se pasa volando. Entre 4 y 8 queda bien.' }
+      - { name: destacada, label: Enseñar en «Obra» de la portada, widget: boolean, default: false, required: false, hint: 'Los cuadros que se atraviesan uno tras otro. Con 4 queda bien; con más, cansa.' }
       - name: exposicion
         label: Exposición
         widget: relation

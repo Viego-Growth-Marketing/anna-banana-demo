@@ -287,7 +287,7 @@ export function pinta(pared) {
       o.sombra.renderOrder = -1;
       escena.add(o.sombra, o.malla);
       o.img.style.opacity = 0;
-      if (o.portal || o.puerta) abre(o); // estas se van a atravesar: sus pinceladas, listas cuanto antes
+      if (o.portal || o.puerta || o.vuelo) abre(o); // estas se van a atravesar: sus pinceladas, listas cuanto antes
       pide();
     } catch {
       o.fallo = true; // esta obra se queda como imagen normal
@@ -448,23 +448,26 @@ export function pinta(pared) {
         abreP = suave(0, 0.5, p) * 1900;
         fondo += Math.pow(limita((p - 0.08) / 0.92, 0, 1), 1.35) * (FONDO + 1250);
       } else if (o.vuelo) {
-        // Obra: los cuadros cuelgan uno detrás de otro, alternando lados. El avance te lleva
-        // de uno al siguiente: el que toca queda de frente y el anterior te pasa por el lado.
+        // Obra: los cuadros cuelgan uno detrás de otro. El que toca está de frente; al avanzar
+        // llena la pantalla, se deshace en pinceladas, lo atraviesas y detrás te espera el siguiente.
         const vr = o.vuelo.getBoundingClientRect();
         const p = limita(-vr.left / Math.max(1, vr.width - ancho), 0, 1);
         const d = o.iv - p * (o.nv - 1); // cuántos cuadros faltan hasta este
-        const lado = o.iv % 2 ? 1 : -1;
-        const lejos = Math.min(Math.max(d, 0), 2.2);
-        const estrecho = alto > ancho; // en vertical, los siguientes asoman por arriba
-        cx += lado * ancho * (d > 0 ? (estrecho ? 0.1 : 0.21) * lejos : 0.8 * -d);
-        cy += d > 0 ? lejos * alto * (estrecho ? 0.1 : 0.035) : 0;
-        fondo = d > 0 ? -d * 1050 : -d * 1000;
-        giro = -lado * 0.34 * Math.min(Math.abs(d), 1) + vaiven * 0.6 + raton.nx * 0.05;
-        giroX = raton.ny * 0.04;
-        niebla = limita((d - 0.35) / 3.4, 0, 0.82);
-        fuera = d < -0.8 || d > 4.2;
+        const q = limita((-d - 0.16) / 0.84, 0, 1); // cuánto llevas atravesado de este
+        const lejos = Math.max(d, 0);
+        const centra = suave(0, 0.3, q);
+        hondo = d <= -0.999 ? -1 : suave(0, 0.2, q);
+        escala = mezcla(1, Math.max(ancho / r.width, alto / r.height) * 1.08, centra);
+        cx = mezcla(cx, 0, centra);
+        cy = mezcla(cy, 0, centra);
+        fondo = d > 0 ? -lejos * 1500 : Math.pow(limita((q - 0.08) / 0.92, 0, 1), 1.35) * (FONDO + 1250);
+        abreP = suave(0, 0.5, q) * 1900;
+        giro = (vaiven * 0.5 + raton.nx * 0.07) * (1 - centra) + raton.nx * 0.12 * centra;
+        giroX = raton.ny * 0.06;
+        niebla = limita(lejos / 2.4, 0, 0.85);
+        fuera = d > 2.4;
         if (vr.left < ancho * 0.75) o.meta = 1; // al entrar en la sala se pintan todos, los de delante antes
-        o.pinta += (o.meta - o.pinta) * (1 - Math.exp(-dt * 1.7 / (1 + Math.max(d, 0) * 0.8)));
+        o.pinta += (o.meta - o.pinta) * (1 - Math.exp(-dt * 1.7 / (1 + lejos * 0.8)));
         if (o.meta - o.pinta > 0.002) sigue = true; else o.pinta = o.meta;
       } else if (o.proceso) {
         // Proceso: el avance pinta el cuadro, del lápiz al oro (y lo despinta si vuelves).
@@ -478,7 +481,7 @@ export function pinta(pared) {
         o.pinta += (o.meta - o.pinta) * (1 - Math.exp(-dt * 1.9));
         if (o.meta - o.pinta > 0.002) sigue = true; else o.pinta = o.meta;
       }
-      if (!o.portal && !o.proceso) {
+      if (!o.portal && !o.proceso && !o.vuelo) {
         // Abierta: ocupa la pantalla, se separa en profundidad y se deja mirar por dentro.
         o.dentro = limita(o.dentro + (es ? dt : -dt) / 1.1, 0, 1);
         if (o.dentro > 0 && (es || o.dentro < 1)) sigue = true;

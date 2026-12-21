@@ -72,7 +72,7 @@ const datos = { '@context': 'https://schema.org', '@type': 'Person', name: 'Anna
     </div>
   </section>
 
-  <!-- Obra: una selección colgada en profundidad; avanzar es pasar de un cuadro al siguiente. -->
+  <!-- Obra: una selección colgada en profundidad; avanzar es atravesar cada cuadro hasta el siguiente. -->
   {
     hay.obra && (
       <section class="vuelo" id="obra" data-seccion={obra.titulo} style={`--n:${seleccion.length}`}>
@@ -87,7 +87,6 @@ const datos = { '@context': 'https://schema.org', '@type': 'Person', name: 'Anna
                   <h3>{o.titulo}</h3>
                   {[o.tecnica, o.medidas, o.precio].some(Boolean) && <p class="datos">{[o.tecnica, o.medidas, o.precio].filter(Boolean).join(' · ')}</p>}
                   <p class="acciones">
-                    {o.prof && <button class="entrar" type="button">Entrar en el cuadro</button>}
                     {o.estado && <span class="estado">{o.estado}</span>}
                     {o.estado === 'Disponible' && wa && <a href={mensaje(`Hola Anna, me interesa «${o.titulo}».`)} rel="noopener">Preguntar</a>}
                   </p>

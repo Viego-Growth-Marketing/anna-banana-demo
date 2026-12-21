@@ -274,7 +274,7 @@ h1 img {
   color: var(--verde);
 }
 .gl .vuelo {
-  width: calc(var(--n) * 75vw + 100vw);
+  width: calc((var(--n) - 1) * 130vw + 100vw);
 }
 .gl .pieza {
   padding-bottom: calc(var(--barra) + 8.5rem);
@@ -625,17 +625,17 @@ html:not(.gl) .entrar {
 .progreso .vuelve {
   color: var(--tinta);
 }
-/* El avance, como la cenefa de rombos de sus cuadros: se va pintando de azul. */
 .linea {
   flex: 1;
-  height: 9px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 9'%3E%3Cpath d='M6 .5l5 4-5 4-5-4z' fill='%232f3a2c' fill-opacity='.2'/%3E%3C/svg%3E") left center / 12px 9px repeat-x;
+  height: 1px;
+  background: color-mix(in srgb, var(--tinta) 18%, transparent);
 }
 .linea i {
   display: block;
   height: 100%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 9'%3E%3Cpath d='M6 .5l5 4-5 4-5-4z' fill='%233f6f9f'/%3E%3C/svg%3E") left center / 12px 9px repeat-x;
-  clip-path: inset(0 calc(100% - var(--avance, 0) * 100%) 0 0);
+  background: var(--tinta);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--avance, 0));
 }
 .progreso a[aria-current]::before {
   content: '✦ ';
