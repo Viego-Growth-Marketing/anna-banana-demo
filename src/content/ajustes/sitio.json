@@ -1,14 +1,36 @@
 {
   "seo": {
     "titulo": "Anna Banana · Pintora",
-    "descripcion": "Obra de Anna Banana, pintora de Talavera de la Reina. Recorre la exposición «Solo nos queda Él» con la audioguía grabada por ella."
+    "descripcion": "Anna Banana, pintora de Talavera de la Reina. Obra, encargos y la exposición «Solo nos queda Él» con la audioguía grabada por ella."
   },
   "lema": "Todo reside en la belleza",
+  "portada": {
+    "imagen": "/src/assets/obras/17-el-jardin.jpg"
+  },
+  "artista": {
+    "titulo": "Anna Banana",
+    "texto": "Pintora de Talavera de la Reina, graduada en Bellas Artes y Diseño de Moda. Trabaja sobre lino con acrílico, acuarela, lápiz y pan de oro, y también pinta murales."
+  },
+  "encargos": {
+    "texto": "Cuadros por encargo, retratos y murales. Cuéntame qué tienes en mente y lo vemos juntos.",
+    "estado": ""
+  },
   "exposicion": {
     "titulo": "Solo nos queda Él",
     "texto": "A través de esta audioguía caminaremos juntos, paso a paso, recorriendo cada obra. Te la explicaré desde el corazón, tal y como nació dentro de mí.",
     "audio": "https://www.dropbox.com/scl/fi/akai837ew3kb92bm6xkys/Introducci-n-Anna-Banana.mp3?rlkey=or807rh5h46hc8emuqeizeqlt&st=d7y62zfb&raw=1"
   },
+  "estudio": {
+    "direccion": "Calle Mesones, 2 · Talavera de la Reina",
+    "nota": "Visitas con cita."
+  },
+  "prensa": [
+    {
+      "medio": "Religión en Libertad",
+      "titulo": "Entrevista sobre «Solo nos queda Él»",
+      "url": "https://www.religionenlibertad.com/personajes/260327/ana-gonzalez-perez-obras-arte-conexion-dios_117232.html"
+    }
+  ],
   "contacto": {
     "texto": "¿Interesado en alguna pieza de la exposición o en encargos? Escríbeme y lo vemos juntos.",
     "whatsapp": "34648912827",

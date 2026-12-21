@@ -42,6 +42,7 @@ collections:
       - { name: titulo, label: Título, widget: string }
       - { name: imagen, label: Foto del cuadro, widget: image, hint: 'Sube la foto tal cual, cuanto más grande mejor. Se comprime sola.' }
       - { name: audio, label: Enlace del audio, widget: string, required: false, pattern: ['^https://', 'Tiene que empezar por https://'] }
+      - { name: estado, label: Estado, widget: select, required: false, options: [Disponible, Reservada, Vendida], hint: 'Déjalo vacío si no quieres indicar nada.' }
       - { name: visible, label: Mostrar en la web, widget: boolean, default: true }
 
   - name: ajustes
@@ -52,6 +53,37 @@ collections:
         file: /src/content/ajustes/sitio.json
         fields:
           - { name: lema, label: Frase de la portada, widget: string, required: false }
+          - name: portada
+            label: Portada
+            widget: object
+            fields:
+              - { name: imagen, label: Cuadro en el que se entra, widget: image }
+          - name: artista
+            label: La artista
+            widget: object
+            fields:
+              - { name: titulo, label: Título, widget: string }
+              - { name: texto, label: Presentación, widget: text }
+          - name: encargos
+            label: Encargos
+            widget: object
+            fields:
+              - { name: texto, label: Texto, widget: text }
+              - { name: estado, label: Estado de la lista, widget: string, required: false, hint: 'Por ejemplo: «Lista abierta» o «Próximos huecos en agosto». Vacío, no sale.' }
+          - name: estudio
+            label: Estudio
+            widget: object
+            fields:
+              - { name: direccion, label: Dirección, widget: string, required: false }
+              - { name: nota, label: Nota, widget: string, required: false }
+          - name: prensa
+            label: Prensa
+            widget: list
+            required: false
+            fields:
+              - { name: medio, label: Medio, widget: string }
+              - { name: titulo, label: Titular, widget: string, required: false }
+              - { name: url, label: Enlace, widget: string, pattern: ['^https://', 'Tiene que empezar por https://'] }
           - name: exposicion
             label: Exposición
             widget: object

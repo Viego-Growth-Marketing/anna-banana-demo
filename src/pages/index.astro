@@ -7,19 +7,31 @@ import { obras, sitio } from '../contenido.js';
 
 const url = new URL(import.meta.env.BASE_URL.replace(/\/?$/, '/'), Astro.site);
 const dos = (n) => String(n).padStart(2, '0');
-const { seo, lema, exposicion, contacto } = sitio;
+const anchos = (img) => [480, 800, 1200, 1600].filter((w) => w < img.width).concat(img.width);
+const forma = (img) => `--r:${(img.width / img.height).toFixed(4)}`;
+const { seo, lema, portada, artista, encargos, exposicion, estudio, prensa, contacto } = sitio;
+const wa = contacto.whatsapp && `https://wa.me/${contacto.whatsapp}`;
+const mensaje = (t) => `${wa}?text=${encodeURIComponent(t)}`;
 const redes = [
   contacto.instagram && `https://www.instagram.com/${contacto.instagram}/`,
   contacto.tiktok && `https://www.tiktok.com/@${contacto.tiktok}`,
 ].filter(Boolean);
-const datos = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Anna Banana',
-  jobTitle: 'Pintora',
-  url: url.href,
-  sameAs: redes,
-};
+// El encargo se prepara con tres toques y sale ya escrito hacia WhatsApp.
+const brief = [
+  { nombre: 'que', titulo: 'Qué te gustaría', opciones: ['Un cuadro', 'Un retrato', 'Un mural', 'Un regalo'] },
+  { nombre: 'tamano', titulo: 'Tamaño', opciones: ['Pequeño', 'Mediano', 'Grande', 'No lo sé'] },
+  { nombre: 'cuando', titulo: 'Para cuándo', opciones: ['Sin prisa', 'Tengo una fecha'] },
+];
+const secciones = [
+  ['inicio', 'Portada', true],
+  ['anna', 'Anna', artista.texto],
+  ['encargos', 'Encargos', wa],
+  ['exposicion', 'Exposición', obras.length],
+  ['estudio', 'Estudio', estudio.direccion || prensa.length],
+  ['contacto', 'Contacto', true],
+].filter((s) => s[2]);
+const datos = { '@context': 'https://schema.org', '@type': 'Person', name: 'Anna Banana', jobTitle: 'Pintora', url: url.href, sameAs: redes };
+const compartir = portada?.imagen ?? obras[0]?.imagen;
 ---
 
 <!doctype html>
@@ -32,40 +44,89 @@ const datos = {
     <link rel="canonical" href={url.href} />
     {import.meta.env.PUBLIC_INDEXAR !== 'si' && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#e6dccd" />
-    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${url.pathname}favicon.svg`} type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={seo.titulo} />
     <meta property="og:description" content={seo.descripcion} />
     <meta property="og:url" content={url.href} />
-    {obras[0] && <meta property="og:image" content={new URL(obras[0].imagen.src, url).href} />}
+    {compartir && <meta property="og:image" content={new URL(compartir.src, url).href} />}
     <script type="application/ld+json" set:html={JSON.stringify(datos)} />
   </head>
   <body>
     <main id="pared" tabindex="0" aria-label="Recorrido por la obra de Anna Banana">
-      <section class="panel portada" id="inicio" data-seccion="Portada">
-        <h1>
-          <Image src={logo} alt="Anna Banana Studio" format="webp" quality={90} widths={[480, 960]} sizes="(max-width: 650px) 74vw, 480px" loading="eager" fetchpriority="high" />
-        </h1>
-        {lema && <p class="lema">«{lema}»</p>}
-        <p class="pista" aria-hidden="true"><span>Avanza</span></p>
+      <section class="portal" id="inicio" data-seccion="Portada">
+        <div class="fijo">
+          <div class="marca">
+            <h1>
+              <Image src={logo} alt="Anna Banana Studio" format="webp" quality={90} widths={[480, 960]} sizes="(max-width: 720px) 62vw, 420px" loading="eager" fetchpriority="high" />
+            </h1>
+            {lema && <p class="lema">«{lema}»</p>}
+            <p class="pista" aria-hidden="true"><span>Avanza y entra en el cuadro</span></p>
+          </div>
+          {
+            portada && (
+              <figure class="destacada" style={forma(portada.imagen)} data-prof={portada.prof}>
+                <Picture src={portada.imagen} alt="Obra de Anna Banana" formats={['webp']} widths={anchos(portada.imagen)} sizes="(max-width: 720px) 70vw, 60vh" quality={82} loading="eager" />
+              </figure>
+            )
+          }
+        </div>
       </section>
 
-      <section class="panel texto" id="exposicion" data-seccion="Exposición">
-        <p class="sobre">Exposición</p>
-        <h2>{exposicion.titulo}</h2>
-        <p>{exposicion.texto}</p>
-        {exposicion.audio && <button class="voz" type="button" data-audio={exposicion.audio}>Escuchar la introducción</button>}
-      </section>
+      {
+        artista.texto && (
+          <section class="panel texto" id="anna" data-seccion="Anna">
+            <p class="sobre">La artista</p>
+            <h2>{artista.titulo}</h2>
+            <p>{artista.texto}</p>
+          </section>
+        )
+      }
+
+      {
+        wa && (
+          <section class="panel texto" id="encargos" data-seccion="Encargos">
+            <p class="sobre">Encargos{encargos.estado && ` · ${encargos.estado}`}</p>
+            <h2>Una obra para ti</h2>
+            <p>{encargos.texto}</p>
+            <form class="brief" data-whatsapp={wa}>
+              {brief.map((g) => (
+                <fieldset>
+                  <legend>{g.titulo}</legend>
+                  {g.opciones.map((o) => (
+                    <label>
+                      <input type="radio" name={g.nombre} value={o} />
+                      <span>{o}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              ))}
+              <a class="principal" href={mensaje('Hola Anna, me gustaría encargarte una obra.')} rel="noopener">Contárselo a Anna</a>
+            </form>
+          </section>
+        )
+      }
+
+      {
+        obras.length > 0 && (
+          <section class="panel texto" id="exposicion" data-seccion="Exposición">
+            <p class="sobre">Exposición</p>
+            <h2>{exposicion.titulo}</h2>
+            <p>{exposicion.texto}</p>
+            {exposicion.audio && <button class="voz" type="button" data-audio={exposicion.audio}>Escuchar la introducción</button>}
+          </section>
+        )
+      }
 
       {
         obras.map((o, i) => (
           <article class="panel obra" id={o.id} data-seccion="Exposición" data-n={i + 1}>
-            <figure style={`--r:${(o.imagen.width / o.imagen.height).toFixed(4)}`}>
+            <figure style={forma(o.imagen)} data-prof={o.prof} data-titulo={o.titulo}>
               <Picture
                 src={o.imagen}
                 alt={`«${o.titulo}», obra de Anna Banana`}
                 formats={['webp']}
-                widths={[480, 800, 1200, 1600].filter((w) => w < o.imagen.width).concat(o.imagen.width)}
+                widths={anchos(o.imagen)}
                 sizes="(max-width: 720px) 84vw, 60vh"
                 quality={82}
                 loading={i < 2 ? 'eager' : 'lazy'}
@@ -74,11 +135,38 @@ const datos = {
               <figcaption>
                 <span class="n">{dos(i + 1)}</span>
                 <h3>{o.titulo}</h3>
-                {o.audio && <button class="voz" type="button" data-audio={o.audio}>Escuchar</button>}
+                <p class="acciones">
+                  {o.audio && <button class="voz" type="button" data-audio={o.audio}>Escuchar</button>}
+                  {o.prof && <button class="entrar" type="button">Entrar en el cuadro</button>}
+                  {o.estado && <span class="estado">{o.estado}</span>}
+                  {o.estado === 'Disponible' && wa && <a href={mensaje(`Hola Anna, me interesa «${o.titulo}».`)} rel="noopener">Preguntar</a>}
+                </p>
               </figcaption>
             </figure>
           </article>
         ))
+      }
+
+      {
+        (estudio.direccion || prensa.length > 0) && (
+          <section class="panel texto" id="estudio" data-seccion="Estudio">
+            <p class="sobre">El estudio</p>
+            {estudio.direccion && <h2 class="menor">{estudio.direccion}</h2>}
+            {estudio.nota && <p>{estudio.nota}</p>}
+            {
+              prensa.length > 0 && (
+                <ul class="prensa">
+                  {prensa.map((p) => (
+                    <li>
+                      <span class="sobre">{p.medio}</span>
+                      <a href={p.url} rel="noopener">{p.titulo || 'Leer'}</a>
+                    </li>
+                  ))}
+                </ul>
+              )
+            }
+          </section>
+        )
       }
 
       <section class="panel texto" id="contacto" data-seccion="Contacto">
@@ -86,7 +174,7 @@ const datos = {
         <h2>Hablemos</h2>
         <p>{contacto.texto}</p>
         <ul class="enlaces">
-          {contacto.whatsapp && <li><a class="principal" href={`https://wa.me/${contacto.whatsapp}`} rel="noopener">Hablar con Anna</a></li>}
+          {wa && <li><a class="principal" href={wa} rel="noopener">Hablar con Anna</a></li>}
           {contacto.instagram && <li><a href={redes[0]} rel="noopener">Instagram</a></li>}
           {contacto.tiktok && <li><a href={redes[redes.length - 1]} rel="noopener">TikTok</a></li>}
         </ul>
@@ -94,14 +182,19 @@ const datos = {
     </main>
 
     <nav class="progreso" aria-label="Secciones">
-      <a href="#inicio">Portada</a>
-      <a href="#exposicion">Exposición</a>
-      <a href="#contacto">Contacto</a>
+      {secciones.map(([id, nombre]) => <a href={`#${id}`}>{nombre}</a>)}
       <span class="linea" aria-hidden="true"><i></i></span>
       <span class="cuenta" aria-hidden="true" data-total={dos(obras.length)}></span>
     </nav>
 
+    <div class="telon" hidden></div>
     <canvas id="lienzo" aria-hidden="true"></canvas>
+    <div class="mandos" role="dialog" aria-modal="true" aria-label="Dentro del cuadro" hidden>
+      <button class="salir" type="button">Salir</button>
+      <p class="rotulo"></p>
+      <button class="voz" type="button" hidden>Escuchar</button>
+      <p class="ayuda" aria-hidden="true"></p>
+    </div>
     <audio id="audio" preload="none"></audio>
     <script>
       import '../scripts/recorrido.js';
