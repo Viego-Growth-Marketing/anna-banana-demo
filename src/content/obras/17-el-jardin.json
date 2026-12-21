@@ -3,5 +3,7 @@
   "order": 17,
   "imagen": "/src/assets/obras/17-el-jardin.jpg",
   "audio": "https://www.dropbox.com/scl/fi/33pupen0sx6n0la9s6go8/Audio-17.mp3?rlkey=g2x8hyxbmtli19tf78eec9bhn&st=ytbc2jgq&raw=1",
-  "visible": true
+  "visible": true,
+  "serie": "exposicion",
+  "exposicion": "solo-nos-queda-el"
 }

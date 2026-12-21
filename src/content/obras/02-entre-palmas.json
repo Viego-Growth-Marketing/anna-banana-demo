@@ -3,5 +3,7 @@
   "order": 2,
   "imagen": "/src/assets/obras/02-entre-palmas.jpg",
   "audio": "https://www.dropbox.com/scl/fi/9epl6yezg1svrqamxzfd0/2.mp3?rlkey=rw2fv4w1sx3zwlalvvncpagl1&st=bqzouch3&raw=1",
-  "visible": true
+  "visible": true,
+  "serie": "exposicion",
+  "exposicion": "solo-nos-queda-el"
 }

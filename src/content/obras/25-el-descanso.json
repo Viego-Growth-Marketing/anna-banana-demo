@@ -3,5 +3,7 @@
   "order": 25,
   "imagen": "/src/assets/obras/25-el-descanso.jpg",
   "audio": "https://www.dropbox.com/scl/fi/p13pnnhbqw2x1cnxpme8a/Audio-25.mp3?rlkey=k7jorxkdk2po1b7u159da698r&st=ykkbk47g&raw=1",
-  "visible": true
+  "visible": true,
+  "serie": "exposicion",
+  "exposicion": "solo-nos-queda-el"
 }

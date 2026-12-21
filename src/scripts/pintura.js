@@ -4,6 +4,8 @@
 // · Al llegar se pinta: lápiz, color y oro.
 // · Se puede entrar en el cuadro: la pintura se deshace en miles de pinceladas
 //   colocadas en profundidad (lo cercano, cerca; el cielo, lejos) y se atraviesan.
+// · Pinceladas sueltas, del color de la obra, flotan en profundidad por toda la sala
+//   y se mecen con el scroll.
 // Los lienzos se colocan donde están las imágenes de la página, así que el HTML sigue
 // mandando; de frente y terminada, cada obra es la foto exacta.
 import { WebGLRenderer, Scene, PerspectiveCamera, BoxGeometry, PlaneGeometry, BufferGeometry, BufferAttribute, Mesh, Points, ShaderMaterial, MeshBasicMaterial, Texture, Vector2, Vector3, LinearFilter, NoColorSpace, LinearSRGBColorSpace, ColorManagement } from 'three';
@@ -143,6 +145,39 @@ const pincelFragmento = /* glsl */ `
     gl_FragColor = vec4(vColor * (0.9 + 0.1 * vSemilla + 0.14 * cerdas), 1.0);
   }`;
 
+// Pinceladas sueltas por la sala: salen de los colores de la obra y dan profundidad al recorrido.
+const sueltaVertice = /* glsl */ `
+  attribute vec3 tinta;
+  attribute vec2 rasgo;   // semilla y tamaño
+  uniform float uFondo;
+  uniform float uRatio;
+  uniform float uVaiven;
+  varying vec3 vColor;
+  varying float vSemilla;
+  void main() {
+    vColor = tinta;
+    vSemilla = rasgo.x;
+    vec4 mv = modelViewMatrix * vec4(position + vec3(uVaiven * 420.0 * (0.25 + rasgo.x), 0.0, 0.0), 1.0);
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = rasgo.y * uRatio * uFondo / max(-mv.z, 40.0);
+  }`;
+const sueltaFragmento = /* glsl */ `
+  precision highp float;
+  uniform float uVaiven;
+  varying vec3 vColor;
+  varying float vSemilla;
+  ${RUIDO}
+  void main() {
+    float a = vSemilla * 6.283 + uVaiven * 2.2;
+    vec2 q = gl_PointCoord - 0.5;
+    q = vec2(q.x * cos(a) - q.y * sin(a), q.x * sin(a) + q.y * cos(a));
+    float cerdas = ruido(vec2(q.y * 22.0 + vSemilla * 40.0, q.x * 2.0));
+    float borde = 0.48 - 0.16 * ruido(q * 6.0 + vSemilla * 30.0);
+    float d = length(q * vec2(1.0, 3.6));
+    if (d > borde) discard;
+    gl_FragColor = vec4(vColor * (0.88 + 0.2 * cerdas), (0.3 + 0.35 * vSemilla) * smoothstep(borde, borde * 0.6, d) * (0.75 + 0.25 * cerdas));
+  }`;
+
 const PARED = 900;
 const FONDO = 1500; // distancia de la cámara: a esa distancia, 1 unidad = 1 píxel de la página
 const LUZ = new Vector3(-0.45, 0.5, 0.75).normalize();
@@ -177,11 +212,18 @@ export function pinta(pared) {
   }
   const raton = { x: -1, y: -1, nx: 0, ny: 0 };
   const mira = new Vector2();
-  let ancho = 0, alto = 0, pendiente = false, antes = 0, xAntes = pared.scrollLeft, vaiven = 0, abierta = null;
+  let ancho = 0, alto = 0, pendiente = false, antes = 0, xAntes = pared.scrollLeft, vaiven = 0, abierta = null, cruzando = null, paleta = null, sueltas = null;
+  const matSuelta = new ShaderMaterial({
+    vertexShader: sueltaVertice,
+    fragmentShader: sueltaFragmento,
+    uniforms: { uFondo: { value: FONDO }, uRatio: { value: 1 }, uVaiven: { value: 0 } },
+    transparent: true,
+    depthWrite: false,
+  });
 
   const obras = figuras.map((img) => {
     const figura = img.closest('figure');
-    return { img, figura, portal: img.closest('.portal'), malla: null, pinta: 0, meta: 0, entrada: 1, dentro: 0 };
+    return { img, figura, portal: img.closest('.portal'), puerta: !!img.closest('.puerta'), malla: null, pinta: 0, meta: 0, entrada: 1, dentro: 0, cruza: 0 };
   });
 
   const textura = (foto) => {
@@ -202,6 +244,7 @@ export function pinta(pared) {
       const foto = await createImageBitmap(o.img);
       o.textura = textura(foto);
       const forma = foto.width / foto.height;
+      if (!paleta) { paleta = colores(foto); siembra(); }
       o.frente = new ShaderMaterial({
         vertexShader: vertice,
         fragmentShader: frente,
@@ -222,7 +265,7 @@ export function pinta(pared) {
       o.sombra.renderOrder = -1;
       escena.add(o.sombra, o.malla);
       o.img.style.opacity = 0;
-      if (o.portal) abre(o); // la de portada se va a atravesar: sus pinceladas, listas cuanto antes
+      if (o.portal || o.puerta) abre(o); // estas se van a atravesar: sus pinceladas, listas cuanto antes
       pide();
     } catch {
       o.fallo = true; // esta obra se queda como imagen normal
@@ -264,6 +307,43 @@ export function pinta(pared) {
     o.malla = o.sombra = o.textura = o.frente = o.reverso = o.nube = o.pincel = o.prof = null;
   }
 
+  // Los colores de las pinceladas sueltas se toman de la primera obra que se monta.
+  function colores(foto) {
+    const c = Object.assign(document.createElement('canvas'), { width: 16, height: 16 }).getContext('2d', { willReadFrequently: true });
+    c.drawImage(foto, 0, 0, 16, 16);
+    const d = c.getImageData(0, 0, 16, 16).data;
+    return Array.from({ length: 256 }, (_, i) => [d[i * 4] / 255, d[i * 4 + 1] / 255, d[i * 4 + 2] / 255]);
+  }
+  // Repartidas a lo largo de toda la pared, en una franja arriba y otra abajo para no
+  // tapar ni obra ni texto, y a distintas distancias: al avanzar, unas corren más que otras.
+  function siembra() {
+    if (!paleta || !ancho) return;
+    if (sueltas) { escena.remove(sueltas); sueltas.geometry.dispose(); }
+    const largo = pared.scrollWidth;
+    const portal = pared.querySelector('.portal');
+    const salida = portal ? portal.offsetLeft + portal.offsetWidth - ancho / 2 : 0; // donde sales del cuadro
+    const n = Math.min(tactil ? 420 : 900, Math.round((largo / ancho) * (tactil ? 5 : 8)));
+    const pos = new Float32Array(n * 3), tinta = new Float32Array(n * 3), rasgo = new Float32Array(n * 2);
+    let semilla = 7;
+    const azar = () => ((semilla = (semilla * 16807) % 2147483647) - 1) / 2147483646; // siempre el mismo reparto
+    for (let i = 0; i < n; i++) {
+      const junto = portal && i < n / 4; // una de cada cuatro te espera al salir del cuadro
+      const x = junto ? salida + (azar() - 0.5) * ancho * 1.5 : mezcla(portal ? ancho * 1.1 : ancho * 0.3, largo, azar());
+      const z = mezcla(-820, 260, azar() * azar());
+      const banda = (azar() < 0.5 ? -1 : 1) * mezcla(0.33, 0.5, azar()) * alto;
+      pos.set([x, (banda * (FONDO - z)) / FONDO + (banda < 0 ? alto * 0.06 : 0), z], i * 3);
+      tinta.set(paleta[Math.floor(azar() * paleta.length)], i * 3);
+      rasgo.set([azar(), mezcla(30, 120, azar() * azar())], i * 2);
+    }
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(pos, 3));
+    g.setAttribute('tinta', new BufferAttribute(tinta, 3));
+    g.setAttribute('rasgo', new BufferAttribute(rasgo, 2));
+    sueltas = new Points(g, matSuelta);
+    sueltas.frustumCulled = false;
+    escena.add(sueltas);
+  }
+
   function mide() {
     ancho = lienzo.clientWidth;
     alto = lienzo.clientHeight;
@@ -272,6 +352,8 @@ export function pinta(pared) {
     camara.fov = (2 * Math.atan(alto / 2 / FONDO) * 180) / Math.PI;
     camara.aspect = ancho / alto;
     camara.updateProjectionMatrix();
+    matSuelta.uniforms.uRatio.value = render.getPixelRatio();
+    siembra();
   }
 
   function cuadro(ahora) {
@@ -295,6 +377,11 @@ export function pinta(pared) {
     if (Math.abs(mx - mira.x) + Math.abs(my - mira.y) > 0.3) sigue = true;
     camara.position.set(mira.x, mira.y, FONDO);
     camara.lookAt(0, 0, 0);
+    if (sueltas) {
+      sueltas.position.x = -x - ancho / 2;
+      sueltas.visible = !abierta;
+      matSuelta.uniforms.uVaiven.value = vaiven;
+    }
 
     for (const o of obras) {
       const r = o.img.getBoundingClientRect();
@@ -313,12 +400,12 @@ export function pinta(pared) {
       let giro = -Math.sign(lado) * suave(0.22, 1.5, Math.abs(lado)) * 1.05 + vaiven;
 
       if (o.portal) {
-        // La obra de portada llega de espaldas, se da la vuelta y se pinta…
-        o.entrada = Math.max(0, o.entrada - dt / 3.2);
+        // La obra de portada se acerca de frente mientras se pinta…
+        o.entrada = Math.max(0, o.entrada - dt / 2.8);
         const e = suave(0, 1, 1 - o.entrada);
-        giro += (1 - e) * Math.PI * 0.93;
-        fondo = Math.sin(e * Math.PI) * 150;
-        o.pinta = Math.max(o.pinta, suave(0.42, 1, e));
+        fondo = (1 - e) * -220;
+        giroX = (1 - e) * -0.12;
+        o.pinta = Math.max(o.pinta, suave(0.04, 1, e));
         if (o.entrada > 0) sigue = true;
         // …y al avanzar, se abre y la atraviesas.
         const pr = o.portal.getBoundingClientRect();
@@ -329,7 +416,7 @@ export function pinta(pared) {
         cy = mezcla(cy, 0, centra);
         escala = mezcla(1, Math.max(ancho / r.width, alto / r.height) * 1.08, centra);
         giro = mezcla(giro, raton.nx * 0.12, centra);
-        giroX = centra * raton.ny * 0.08;
+        giroX = mezcla(giroX, raton.ny * 0.08, centra);
         abreP = suave(0, 0.5, p) * 1900;
         fondo += Math.pow(limita((p - 0.08) / 0.92, 0, 1), 1.35) * (FONDO + 1250);
       } else {
@@ -350,7 +437,20 @@ export function pinta(pared) {
         giroX = e * (raton.ny * 0.32 + Math.cos(t * 0.37) * 0.04);
         abreP = e * Math.min(r.width, r.height) * escala * 0.62;
         fondo = e * 40;
+        // Puerta de una exposición: el cuadro llena la pantalla, se abre y lo cruzas.
+        if (o === cruzando) { o.cruza = Math.min(1, o.cruza + dt / 1.25); sigue = o.cruza < 1 || sigue; }
+        if (o.cruza) {
+          const c = o.cruza, centra = suave(0, 0.35, c);
+          hondo = suave(0, 0.22, c);
+          cx = mezcla(cx, 0, centra);
+          cy = mezcla(cy, 0, centra);
+          escala = mezcla(1, Math.max(ancho / r.width, alto / r.height) * 1.08, centra);
+          giro = mezcla(giro, 0, centra);
+          abreP = suave(0, 0.6, c) * 1700;
+          fondo = Math.pow(c, 1.6) * (FONDO + 1150);
+        }
       }
+      if (cruzando && o !== cruzando) hondo = -1; // al cruzar una puerta, lo demás desaparece
       if (abierta && !es && abierta.dentro > 0.5 && !o.dentro) hondo = -1; // con una obra abierta, las demás se apartan
 
       const plana = hondo >= 0 && hondo < 0.12;
@@ -408,6 +508,15 @@ export function pinta(pared) {
   document.addEventListener('cuadro:sale', () => {
     abierta = null;
     if (tactil) Object.assign(raton, { x: -1, y: -1, nx: 0, ny: 0 });
+    pide();
+  });
+  document.addEventListener('cuadro:cruza', (e) => {
+    cruzando = obras.find((o) => o.img === e.detail) ?? null;
+    pide();
+  });
+  document.addEventListener('cuadro:reinicia', () => {
+    cruzando = null;
+    obras.forEach((o) => (o.cruza = 0));
     pide();
   });
   figuras.forEach((img) => img.complete || img.addEventListener('load', pide, { once: true }));

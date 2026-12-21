@@ -1,0 +1,49 @@
+---
+// La sala de una exposición: presentación, sus obras con la audioguía y la salida.
+import Sala from '../../layouts/Sala.astro';
+import Obra from '../../components/Obra.astro';
+import { exposiciones, sitio, wa } from '../../contenido.js';
+
+export const getStaticPaths = () => exposiciones.map((e) => ({ params: { slug: e.id }, props: { e } }));
+const { e } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const inicio = `${base}#exposiciones`;
+const datos = {
+  '@context': 'https://schema.org',
+  '@type': 'ExhibitionEvent',
+  name: e.titulo,
+  description: e.texto,
+  performer: { '@type': 'Person', name: 'Anna Banana' },
+  ...(e.lugar && { location: { '@type': 'Place', name: e.lugar } }),
+};
+---
+
+<Sala
+  titulo={`${e.titulo} · Exposición de Anna Banana`}
+  descripcion={e.texto || sitio.seo.descripcion}
+  ruta={`exposicion/${e.id}/`}
+  imagen={e.portada.imagen}
+  vuelve={{ href: inicio, texto: '← Anna Banana' }}
+  datos={datos}
+  etiqueta={`Exposición «${e.titulo}»`}
+>
+  <section class="panel texto" id="inicio" data-seccion={e.titulo}>
+    <p class="sobre">Exposición{e.lugar && ` · ${e.lugar}`}</p>
+    <h1 class="titular">{e.titulo}</h1>
+    <p>{e.texto}</p>
+    {e.audio && <button class="voz" type="button" data-audio={e.audio}>Escuchar la introducción</button>}
+    <p class="pista" aria-hidden="true"><span>Avanza</span></p>
+  </section>
+
+  {e.obras.map((o, i) => <Obra obra={o} n={i + 1} total={e.obras.length} seccion={e.titulo} wa={wa} pronto={i < 2} />)}
+
+  <section class="panel texto" data-seccion={e.titulo}>
+    <p class="sobre">Fin del recorrido</p>
+    <h2>{sitio.contacto.texto ? 'Hablemos' : e.titulo}</h2>
+    <p>{sitio.contacto.texto}</p>
+    <ul class="enlaces">
+      {wa && <li><a class="principal" href={wa} rel="noopener">Hablar con Anna</a></li>}
+      <li><a href={inicio}>Volver al estudio</a></li>
+    </ul>
+  </section>
+</Sala>

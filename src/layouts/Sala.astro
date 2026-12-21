@@ -1,0 +1,62 @@
+---
+// Una sala: la pared horizontal, la barra de progreso, la escena 3D y el modo
+// «dentro del cuadro». La portada y cada exposición son salas.
+import '@fontsource-variable/cormorant-garamond';
+import '../styles/pared.css';
+
+const { titulo, descripcion, ruta = '', imagen, secciones = [], vuelve, datos, etiqueta } = Astro.props;
+const raiz = new URL(import.meta.env.BASE_URL.replace(/\/?$/, '/'), Astro.site);
+const url = new URL(ruta, raiz);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={url.href} />
+    {import.meta.env.PUBLIC_INDEXAR !== 'si' && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#e6dccd" />
+    <link rel="icon" href={`${raiz.pathname}favicon.svg`} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={url.href} />
+    {imagen && <meta property="og:image" content={new URL(imagen.src, url).href} />}
+    {datos && <script type="application/ld+json" set:html={JSON.stringify(datos)} />}
+    <script is:inline>
+      // Las entradas animadas solo se preparan si hay JavaScript: sin él, todo se ve desde el principio.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('anim');
+        setTimeout(function () { window.__vivo || document.documentElement.classList.remove('anim'); }, 4000);
+      }
+    </script>
+  </head>
+  <body>
+    <main id="pared" tabindex="0" aria-label={etiqueta}>
+      <slot />
+    </main>
+
+    <nav class="progreso" aria-label="Secciones">
+      {vuelve && <a class="vuelve" href={vuelve.href}>{vuelve.texto}</a>}
+      {secciones.map(([id, nombre]) => <a href={`#${id}`}>{nombre}</a>)}
+      <span class="linea" aria-hidden="true"><i></i></span>
+      <span class="cuenta" aria-hidden="true"></span>
+    </nav>
+
+    <div class="telon" hidden></div>
+    <canvas id="lienzo" aria-hidden="true"></canvas>
+    <div class="mandos" role="dialog" aria-modal="true" aria-label="Dentro del cuadro" hidden>
+      <button class="salir" type="button">Salir</button>
+      <p class="rotulo"></p>
+      <button class="voz" type="button" hidden>Escuchar</button>
+      <p class="ayuda" aria-hidden="true"></p>
+    </div>
+    <audio id="audio" preload="none"></audio>
+    <script>
+      import '../scripts/recorrido.js';
+    </script>
+  </body>
+</html>

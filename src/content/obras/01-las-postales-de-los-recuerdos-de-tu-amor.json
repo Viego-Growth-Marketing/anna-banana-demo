@@ -3,5 +3,7 @@
   "order": 1,
   "imagen": "/src/assets/obras/01-las-postales-de-los-recuerdos-de-tu-amor.jpg",
   "audio": "https://www.dropbox.com/scl/fi/x678bgduy0nu078nwjs7w/1-Las-postales-de-tu-amor.mp3?rlkey=pelqbbmxl2xivi1808efapd27&st=ac0ylcmz&raw=1",
-  "visible": true
+  "visible": true,
+  "serie": "exposicion",
+  "exposicion": "solo-nos-queda-el"
 }

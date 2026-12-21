@@ -3,5 +3,7 @@
   "order": 4,
   "imagen": "/src/assets/obras/04-yo-fui-el-que-te-azoto.jpg",
   "audio": "https://www.dropbox.com/scl/fi/rwuc7wbfhe5yks6d0atch/Audio-4.mp3?rlkey=q8acobbxz47ani3vqrvrb7k5u&st=nc7s4heh&raw=1",
-  "visible": true
+  "visible": true,
+  "serie": "exposicion",
+  "exposicion": "solo-nos-queda-el"
 }
