@@ -2,7 +2,7 @@
   "titulo": "Aquí te espero",
   "order": 9,
   "imagen": "/src/assets/obras/09-aqui-te-espero.jpg",
-  "audio": "https://anna-banana-audios.viegolabs.workers.dev/09-aqui-te-espero.m4a",
+  "audio": "/audios/archivos/09-aqui-te-espero.mp3",
   "visible": true,
   "exposicion": "solo-nos-queda-el",
   "destacada": true,

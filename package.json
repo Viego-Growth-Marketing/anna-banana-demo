@@ -5,7 +5,8 @@
   "scripts": {
     "profundidad": "node scripts/profundidad.mjs",
     "dev": "npm run profundidad && astro dev",
-    "build": "npm run profundidad && astro build",
+    "audios": "node audios/optimiza.mjs",
+    "build": "npm run profundidad && npm run audios && astro build",
     "preview": "astro preview"
   },
   "dependencies": {

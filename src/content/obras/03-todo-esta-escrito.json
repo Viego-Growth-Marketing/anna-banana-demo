@@ -2,7 +2,7 @@
   "titulo": "Todo está escrito",
   "order": 3,
   "imagen": "/src/assets/obras/03-todo-esta-escrito.jpg",
-  "audio": "https://anna-banana-audios.viegolabs.workers.dev/03-todo-esta-escrito.m4a",
+  "audio": "/audios/archivos/03-todo-esta-escrito.mp3",
   "visible": true,
   "exposicion": "solo-nos-queda-el",
   "destacada": false,

@@ -11,8 +11,8 @@ backend:
     create: 'Nueva ficha: {{slug}}'
     update: 'Cambios en {{slug}}'
     delete: 'Ficha eliminada: {{slug}}'
-    uploadMedia: 'Imagen subida: {{path}}'
-    deleteMedia: 'Imagen eliminada: {{path}}'
+    uploadMedia: 'Archivo subido: {{path}}'
+    deleteMedia: 'Archivo eliminado: {{path}}'
 
 app_title: Anna Banana
 logo:
@@ -42,6 +42,8 @@ collections:
     icon: palette
     description: 'Todos tus cuadros. En cada uno decides dónde sale: en **Obra** de la portada, en una exposición, a la venta o como encargo.'
     folder: /src/content/obras
+    create: true
+    delete: true
     format: json
     slug: '{{titulo}}'
     reorder: true
@@ -66,15 +68,17 @@ collections:
       - { name: medidas, label: Medidas, widget: string, required: false, hint: 'Por ejemplo: 80 × 60 cm.' }
       - { name: precio, label: Precio, widget: string, required: false, hint: 'Vacío, no sale. Puedes poner «Consultar».' }
       - { name: encargo, label: Fue un encargo, widget: boolean, default: false, required: false, hint: 'Sale como ejemplo en la sección de encargos.' }
-      - { name: audio, label: Enlace del audio, widget: string, required: false, pattern: ['^https://', 'Tiene que empezar por https://'], hint: 'La audioguía de este cuadro, si la tiene.' }
+      - { name: audio, label: Audioguía, widget: file, required: false, accept: 'audio/*', media_folder: /audios/archivos, public_folder: /audios/archivos, hint: 'Graba con el móvil y sube el audio tal cual. La web le iguala el volumen y lo aligera sola.' }
       - { name: visible, label: Mostrar en la web, widget: boolean, default: true }
 
   - name: exposiciones
     label: Exposiciones
     label_singular: Exposición
     icon: museum
-    description: 'Cada exposición tiene su sala en la web. Sus cuadros se eligen en la ficha de cada obra.'
+    description: 'Cada exposición tiene su sala en la web. Crea aquí la exposición y después, en **Obras**, elige en cada cuadro a cuál pertenece. Hasta que no tenga algún cuadro, no sale.'
     folder: /src/content/exposiciones
+    create: true
+    delete: true
     format: json
     slug: '{{titulo}}'
     reorder: true
@@ -85,7 +89,7 @@ collections:
       - { name: lugar, label: Lugar y fecha, widget: string, required: false }
       - { name: texto, label: Presentación, widget: text }
       - { name: portada, label: Cuadro de entrada, widget: image, required: false, hint: 'El cuadro que hace de puerta. Sin ninguno, se usa el primero de la exposición.' }
-      - { name: audio, label: Enlace del audio de introducción, widget: string, required: false, pattern: ['^https://', 'Tiene que empezar por https://'] }
+      - { name: audio, label: Audio de introducción, widget: file, required: false, accept: 'audio/*', media_folder: /audios/archivos, public_folder: /audios/archivos, hint: 'Lo que se escucha al entrar en la sala.' }
       - { name: visible, label: Mostrar en la web, widget: boolean, default: true }
 
 # Una ficha por sección de la web, en el orden en que se recorren.

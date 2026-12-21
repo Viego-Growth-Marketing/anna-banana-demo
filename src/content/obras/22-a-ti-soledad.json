@@ -2,7 +2,7 @@
   "titulo": "A ti soledad",
   "order": 22,
   "imagen": "/src/assets/obras/22-a-ti-soledad.jpg",
-  "audio": "https://anna-banana-audios.viegolabs.workers.dev/22-a-ti-soledad.m4a",
+  "audio": "/audios/archivos/22-a-ti-soledad.mp3",
   "visible": true,
   "exposicion": "solo-nos-queda-el",
   "destacada": false,

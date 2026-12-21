@@ -24,9 +24,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Para preparar los audios que se suban desde el panel (los que ya están hechos no lo necesitan).
+      - run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
       - run: npm run build
         env:
           ASTRO_TELEMETRY_DISABLED: 1
+          PUBLIC_AUDIOS: https://anna-banana-audios.viegolabs.workers.dev
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

@@ -3,7 +3,7 @@
   "order": 1,
   "lugar": "Centro Cultural Rafael Morales · Talavera de la Reina · 2026",
   "texto": "A través de esta audioguía caminaremos juntos, paso a paso, recorriendo cada obra. Te la explicaré desde el corazón, tal y como nació dentro de mí.",
-  "audio": "https://anna-banana-audios.viegolabs.workers.dev/expo-solo-nos-queda-el.m4a",
+  "audio": "/audios/archivos/expo-solo-nos-queda-el.mp3",
   "portada": "/src/assets/obras/01-las-postales-de-los-recuerdos-de-tu-amor.jpg",
   "visible": true
 }

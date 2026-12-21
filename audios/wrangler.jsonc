@@ -1,10 +1,11 @@
-// Los audios de la audioguía en Cloudflare. `archivos/` es lo que graba Ana; `node optimiza.mjs`
-// los deja listos en `publico/`, que es lo único que se publica.
-// Para publicar: desde `acceso/`, `npx wrangler deploy --config ../audios/wrangler.jsonc`.
+// Los audios de la audioguía en Cloudflare: una caché delante de la carpeta /audios de la web.
+// `archivos/` es lo que sube Ana; cada publicación de la web deja la versión preparada en /audios.
+// Solo hay que volver a publicar esto si cambia la dirección de la web (ORIGEN):
+// desde `acceso/`, `npx wrangler deploy --config ../audios/wrangler.jsonc`.
 {
   "name": "anna-banana-audios",
   "main": "src/index.js",
   "compatibility_date": "2026-10-01",
   "preview_urls": false,
-  "assets": { "directory": "./publico", "binding": "ASSETS", "run_worker_first": true }
+  "vars": { "ORIGEN": "https://viego-growth-marketing.github.io/anna-banana-demo/audios" }
 }

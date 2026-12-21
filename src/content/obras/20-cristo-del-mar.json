@@ -2,7 +2,7 @@
   "titulo": "Cristo del Mar",
   "order": 20,
   "imagen": "/src/assets/obras/20-cristo-del-mar.jpg",
-  "audio": "https://anna-banana-audios.viegolabs.workers.dev/20-cristo-del-mar.m4a",
+  "audio": "/audios/archivos/20-cristo-del-mar.mp3",
   "visible": true,
   "exposicion": "solo-nos-queda-el",
   "destacada": false,

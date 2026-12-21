@@ -1,9 +1,10 @@
-// Prepara los audios de la audioguía para publicarlos: de `archivos/` (lo que graba Ana) a `publico/`.
-// Limpia graves y ruido, atenúa la cola de la sala entre frases, da presencia a la voz, iguala el
-// volumen de todos (−16 LUFS, lo habitual en voz) y los deja en AAC mono. Solo hace los que faltan;
-// con `--todo` los rehace. Necesita ffmpeg.
+// Prepara los audios de la audioguía: de `audios/archivos/` (lo que sube Ana desde el panel) a
+// `public/audios/`, que es lo que sirve la web. Limpia graves y ruido, atenúa la cola de la sala
+// entre frases, da presencia a la voz, iguala el volumen de todos (−16 LUFS, lo habitual en voz)
+// y los deja en AAC mono. Solo hace los que faltan (corre en cada publicación); con `--todo` los
+// rehace. Necesita ffmpeg solo si hay alguno por hacer.
 import * as cp from 'node:child_process';
-import { readdirSync, existsSync } from 'node:fs';
+import { readdirSync, existsSync, mkdirSync } from 'node:fs';
 
 const AQUI = new URL('.', import.meta.url).pathname;
 const lufs = (archivo) => {
@@ -12,10 +13,16 @@ const lufs = (archivo) => {
   return { i: +j.input_i, pico: +j.input_tp };
 };
 const todo = process.argv.includes('--todo');
-for (const f of readdirSync(AQUI + 'archivos').filter((n) => /\.(mp3|m4a|wav|ogg|aac)$/i.test(n)).sort()) {
+const DESTINO = AQUI + '../public/audios/';
+mkdirSync(DESTINO, { recursive: true });
+const pendientes = readdirSync(AQUI + 'archivos').filter((n) => /\.(mp3|m4a|mp4|wav|ogg|oga|opus|aac|webm|flac|caf|3gp|amr)$/i.test(n) && (todo || !existsSync(DESTINO + n.replace(/\.\w+$/, '.m4a')))).sort();
+if (!pendientes.length) { console.log('audios: al día'); process.exit(0); }
+if (cp.spawnSync('ffmpeg', ['-version']).error) { console.error(`audios: falta ffmpeg para preparar ${pendientes.join(', ')}`); process.exit(1); }
+// En Mac, el codificador de Apple; en el resto (la publicación corre en Linux), el de ffmpeg.
+const aac = cp.spawnSync('ffmpeg', ['-hide_banner', '-h', 'encoder=aac_at'], { encoding: 'utf8' }).stdout.includes('Encoder aac_at') ? ['aac_at', '64k'] : ['aac', '80k'];
+for (const f of pendientes) {
   const entra = AQUI + 'archivos/' + f;
-  const sale = AQUI + 'publico/' + f.replace(/\.\w+$/, '.m4a');
-  if (!todo && existsSync(sale)) continue;
+  const sale = DESTINO + f.replace(/\.\w+$/, '.m4a');
   const antes = lufs(entra);
   const cadena = [
     'highpass=f=80', // fuera retumbes y golpes de micro
@@ -28,7 +35,7 @@ for (const f of readdirSync(AQUI + 'archivos').filter((n) => /\.(mp3|m4a|wav|ogg
     'loudnorm=I=-16:TP=-3:LRA=9',
     'alimiter=limit=0.67:level=false', // tope a −3,5 dB: al comprimir a AAC los picos suben y así no satura
   ].join(',');
-  cp.execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', entra, '-vn', '-af', cadena, '-ac', '1', '-ar', '44100', '-c:a', 'aac_at', '-b:a', '64k', '-movflags', '+faststart', sale]);
+  cp.execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', entra, '-vn', '-af', cadena, '-ac', '1', '-ar', '44100', '-c:a', aac[0], '-b:a', aac[1], '-movflags', '+faststart', sale]);
   const despues = lufs(sale);
   console.log(`${f}: ${antes.i} → ${despues.i} LUFS, pico ${despues.pico} dBTP`);
 }

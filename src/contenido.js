@@ -8,6 +8,13 @@ const mapas = import.meta.glob('./assets/profundidad/*.png', { eager: true, impo
 
 const texto = (v) => (typeof v === 'string' ? v.trim() : '');
 const enlace = (v) => (/^https:\/\//.test(texto(v)) ? texto(v) : '');
+// El audio de una ficha es el archivo que se subió (audios/archivos); la web sirve su versión
+// preparada (audios/optimiza.mjs), desde donde diga PUBLIC_AUDIOS o desde la propia web.
+const AUDIOS = (import.meta.env.PUBLIC_AUDIOS || `${import.meta.env.BASE_URL.replace(/\/$/, '')}/audios`).replace(/\/$/, '');
+const audio = (v) => {
+  const archivo = /^\/audios\/archivos\/([^/]+)\.\w+$/.exec(texto(v))?.[1];
+  return archivo ? `${AUDIOS}/${encodeURIComponent(archivo)}.m4a` : enlace(v);
+};
 const nombre = (archivo) => archivo.split('/').pop().replace(/\.json$/, '');
 const porOrden = (a, b) => a.orden - b.orden || a.titulo.localeCompare(b.titulo, 'es');
 const lista = (v, campos) =>
@@ -29,7 +36,7 @@ export const obras = Object.entries(fichas)
     titulo: texto(o.titulo),
     orden: Number(o.order) || 0,
     ...foto(o.imagen),
-    audio: enlace(o.audio),
+    audio: audio(o.audio),
     estado: ESTADOS.includes(o.estado) ? o.estado : '',
     exposicion: texto(o.exposicion),
     destacada: o.destacada === true,
@@ -58,7 +65,7 @@ export const exposiciones = Object.entries(salas)
       orden: Number(e.order) || 0,
       lugar: texto(e.lugar),
       texto: texto(e.texto),
-      audio: enlace(e.audio),
+      audio: audio(e.audio),
       portada: foto(e.portada) ?? suyas[0],
       obras: suyas,
       visible: e.visible !== false,

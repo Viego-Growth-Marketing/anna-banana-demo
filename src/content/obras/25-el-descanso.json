@@ -2,7 +2,7 @@
   "titulo": "El descanso",
   "order": 25,
   "imagen": "/src/assets/obras/25-el-descanso.jpg",
-  "audio": "https://anna-banana-audios.viegolabs.workers.dev/25-el-descanso.m4a",
+  "audio": "/audios/archivos/25-el-descanso.mp3",
   "visible": true,
   "exposicion": "solo-nos-queda-el",
   "destacada": false,

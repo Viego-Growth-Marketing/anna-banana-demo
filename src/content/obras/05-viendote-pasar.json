@@ -2,7 +2,7 @@
   "titulo": "Viéndote pasar",
   "order": 5,
   "imagen": "/src/assets/obras/05-viendote-pasar.jpg",
-  "audio": "https://anna-banana-audios.viegolabs.workers.dev/05-viendote-pasar.m4a",
+  "audio": "/audios/archivos/05-viendote-pasar.mp3",
   "visible": true,
   "exposicion": "solo-nos-queda-el",
   "destacada": true,

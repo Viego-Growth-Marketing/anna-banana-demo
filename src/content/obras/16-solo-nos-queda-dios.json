@@ -2,7 +2,7 @@
   "titulo": "Solo nos queda Dios",
   "order": 16,
   "imagen": "/src/assets/obras/16-solo-nos-queda-dios.jpg",
-  "audio": "https://anna-banana-audios.viegolabs.workers.dev/16-solo-nos-queda-dios.m4a",
+  "audio": "/audios/archivos/16-solo-nos-queda-dios.mp3",
   "visible": true,
   "exposicion": "solo-nos-queda-el",
   "destacada": true,

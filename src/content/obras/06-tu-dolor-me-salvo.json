@@ -2,7 +2,7 @@
   "titulo": "Tu dolor me salvó",
   "order": 6,
   "imagen": "/src/assets/obras/06-tu-dolor-me-salvo.jpg",
-  "audio": "https://anna-banana-audios.viegolabs.workers.dev/06-tu-dolor-me-salvo.m4a",
+  "audio": "/audios/archivos/06-tu-dolor-me-salvo.mp3",
   "visible": true,
   "exposicion": "solo-nos-queda-el",
   "destacada": false,
