@@ -2,9 +2,10 @@
   "titulo": "Solo nos queda Dios",
   "order": 16,
   "imagen": "/src/assets/obras/16-solo-nos-queda-dios.jpg",
-  "audio": "https://www.dropbox.com/scl/fi/sp9f761uhcwd9gvybuste/Audio-16.mp3?rlkey=pcdqvrw27vch3ti5w6t2q1rfh&st=1ui0snor&raw=1",
+  "audio": "https://anna-banana-audios.viegolabs.workers.dev/16-solo-nos-queda-dios.m4a",
   "visible": true,
   "exposicion": "solo-nos-queda-el",
   "destacada": true,
-  "encargo": false
+  "encargo": false,
+  "texto": "Las obras de la pasión son bocetos. No he borrado ni una sola vez. Porque el amor que se entrega no siempre es estético: a veces es crudo e incómodo."
 }

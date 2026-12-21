@@ -34,6 +34,7 @@ export const obras = Object.entries(fichas)
     exposicion: texto(o.exposicion),
     destacada: o.destacada === true,
     encargo: o.encargo === true,
+    dicho: texto(o.texto),
     tecnica: texto(o.tecnica),
     medidas: texto(o.medidas),
     precio: texto(o.precio),

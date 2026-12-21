@@ -61,6 +61,7 @@ collections:
         required: false
         hint: 'Solo si este cuadro cuelga en una exposición.'
       - { name: estado, label: Estado, widget: select, required: false, options: [Disponible, Reservada, Vendida], hint: 'Con «Disponible» sale también en la sección de venta. Vacío, no se indica nada.' }
+      - { name: texto, label: Lo que cuentas de este cuadro, widget: text, required: false, hint: 'Una o dos frases tuyas. En «Obra» aparecen al atravesar el cuadro.' }
       - { name: tecnica, label: Técnica, widget: string, required: false, hint: 'Por ejemplo: acrílico y pan de oro sobre lino.' }
       - { name: medidas, label: Medidas, widget: string, required: false, hint: 'Por ejemplo: 80 × 60 cm.' }
       - { name: precio, label: Precio, widget: string, required: false, hint: 'Vacío, no sale. Puedes poner «Consultar».' }

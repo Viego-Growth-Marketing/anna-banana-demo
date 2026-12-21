@@ -2,7 +2,7 @@
   "titulo": "Entre palmas",
   "order": 2,
   "imagen": "/src/assets/obras/02-entre-palmas.jpg",
-  "audio": "https://www.dropbox.com/scl/fi/9epl6yezg1svrqamxzfd0/2.mp3?rlkey=rw2fv4w1sx3zwlalvvncpagl1&st=bqzouch3&raw=1",
+  "audio": "https://anna-banana-audios.viegolabs.workers.dev/02-entre-palmas.m4a",
   "visible": true,
   "exposicion": "solo-nos-queda-el",
   "destacada": false,

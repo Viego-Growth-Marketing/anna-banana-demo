@@ -272,8 +272,22 @@ h1 img {
   line-height: 1.1;
   color: var(--verde);
 }
+.dicho {
+  margin: 0;
+  max-width: 30em;
+  font-style: italic;
+  line-height: 1.35;
+}
 .gl .vuelo {
-  width: calc((var(--n) - 1) * 130vw + 100vw);
+  width: calc(var(--n) * 170vw + 100vw);
+}
+/* Con 3D, lo que Anna cuenta de cada cuadro se lee dentro de él (ver .letras). */
+.gl .pieza .dicho {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .gl .pieza {
   padding-bottom: calc(var(--barra) + 8.5rem);
@@ -578,6 +592,42 @@ h1 img {
 }
 .enlaces .principal {
   margin: 0;
+}
+
+/* Las palabras de Anna dentro del cuadro: salen del fondo, se leen y se atraviesan una a una. */
+.letras {
+  position: fixed;
+  inset: 0 0 var(--barra);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 0 clamp(1.5rem, 8vw, 8rem);
+  pointer-events: none;
+  visibility: hidden;
+}
+.letras::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--lino) 88%, transparent) 30%, transparent);
+  opacity: var(--vela, 0);
+}
+.letras p {
+  position: relative;
+  margin: 0;
+  max-width: 21em;
+  perspective: 900px;
+  font-size: clamp(1.35rem, 3vw, 2.7rem);
+  font-style: italic;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--verde);
+}
+.letras span {
+  display: inline-block;
+  white-space: pre;
+  will-change: transform, opacity;
 }
 
 /* La escena 3D se dibuja encima de las imágenes, que siguen en la página. */

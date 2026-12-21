@@ -450,7 +450,7 @@ export function pinta(pared) {
         // llena la pantalla, se deshace en pinceladas, lo atraviesas y detrás te espera el siguiente.
         const vr = o.vuelo.getBoundingClientRect();
         const p = limita(-vr.left / Math.max(1, vr.width - ancho), 0, 1);
-        const d = o.iv - p * (o.nv - 1); // cuántos cuadros faltan hasta este
+        const d = o.iv - p * o.nv; // cuántos cuadros faltan hasta este
         const q = limita((-d - 0.16) / 0.84, 0, 1); // cuánto llevas atravesado de este
         const lejos = Math.max(d, 0);
         const centra = suave(0, 0.3, q);
@@ -466,6 +466,7 @@ export function pinta(pared) {
         const asoma = d > 0.5 ? suave(0.12, 0, vr.left / ancho) : 1;
         niebla = mezcla(1, limita(lejos / 2.4, 0, 0.85), asoma);
         fuera = d > 2.4 || asoma === 0;
+        escribe(o, d > 0.5 ? 0 : q);
         if (vr.left < ancho * 0.75) o.meta = 1; // al entrar en la sala se pintan todos, los de delante antes
         o.pinta += (o.meta - o.pinta) * (1 - Math.exp(-dt * 1.7 / (1 + lejos * 0.8)));
         if (o.meta - o.pinta > 0.002) sigue = true; else o.pinta = o.meta;
@@ -553,6 +554,34 @@ export function pinta(pared) {
     pendiente = true;
     espera = setTimeout(() => { espera = 0; requestAnimationFrame(cuadro); }, 20);
   };
+
+  // Lo que Anna cuenta de cada cuadro de «Obra»: al abrirse, sus palabras salen del fondo de la
+  // pintura, se quedan para leerlas y, al seguir, pasan a tu lado una a una hasta el cuadro siguiente.
+  const letras = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'letras', ariaHidden: 'true' }));
+  const parrafo = letras.appendChild(document.createElement('p'));
+  let escrito = null;
+  function escribe(o, q) {
+    o.dicho ??= o.img.closest('.pieza')?.querySelector('.dicho')?.textContent.trim().split(/\s+/) ?? [];
+    const ve = o.dicho.length ? suave(0.26, 0.4, q) * (1 - suave(0.97, 1, q)) : 0;
+    if (!ve) {
+      if (escrito === o) { escrito = null; letras.style.visibility = ''; }
+      return;
+    }
+    if (escrito !== o) {
+      escrito = o;
+      parrafo.replaceChildren(...o.dicho.map((w, k) => Object.assign(document.createElement('span'), { textContent: w + (k < o.dicho.length - 1 ? ' ' : '') })));
+      letras.style.visibility = 'visible';
+    }
+    letras.style.setProperty('--vela', (ve * (1 - suave(0.6, 0.85, q))).toFixed(3));
+    const n = o.dicho.length;
+    [...parrafo.children].forEach((s, k) => {
+      const azar = ((k * 7919) % 13) / 13; // cada palabra, a su distancia
+      const sale = limita((q - 0.56 - (k / n) * 0.2) / 0.2, 0, 1); // las primeras pasan antes
+      const z = -(160 + azar * 340) * (1 - suave(0.26, 0.56, q)) + sale * sale * 830;
+      s.style.transform = `translateZ(${z.toFixed(1)}px)`;
+      s.style.opacity = (suave(0.26 + azar * 0.07, 0.4 + azar * 0.07, q) * (1 - suave(0.2, 0.7, sale))).toFixed(3);
+    });
+  }
 
   lienzo.addEventListener('webglcontextlost', (e) => { e.preventDefault(); obras.forEach(desmonta); });
   lienzo.addEventListener('webglcontextrestored', pide);

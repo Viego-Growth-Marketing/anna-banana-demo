@@ -85,6 +85,7 @@ const datos = { '@context': 'https://schema.org', '@type': 'Person', name: 'Anna
                 <figcaption>
                   <p class="n">{dos(i + 1)} / {dos(seleccion.length)}</p>
                   <h3>{o.titulo}</h3>
+                  {o.dicho && <blockquote class="dicho">{o.dicho}</blockquote>}
                   {[o.tecnica, o.medidas, o.precio].some(Boolean) && <p class="datos">{[o.tecnica, o.medidas, o.precio].filter(Boolean).join(' · ')}</p>}
                   <p class="acciones">
                     {o.estado && <span class="estado">{o.estado}</span>}

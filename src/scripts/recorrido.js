@@ -99,8 +99,9 @@ function progreso() {
     if (llegada?.getBoundingClientRect().left < innerWidth * 0.8) llegada.querySelector('.texto').classList.add('visto');
   }
   // Obra: qué cuadro toca. Proceso: en qué fase va la pintura.
-  const toca = vuelo ? Math.round(tramo(vuelo) * (piezas.length - 1)) : 0;
-  piezas.forEach((p, i) => p.classList.toggle('actual', i === toca));
+  const paso = vuelo ? Math.floor(tramo(vuelo) * piezas.length + 0.12) : 0; // atravesado el último, ya no hay pie
+  const toca = Math.min(piezas.length - 1, paso);
+  piezas.forEach((p, i) => p.classList.toggle('actual', i === paso));
   if (proceso) proceso.dataset.fase = gl() ? (tramo(proceso) < 0.36 ? 1 : tramo(proceso) < 0.8 ? 2 : 3) : 0;
   const actual = paneles.find((p) => p.getBoundingClientRect().right > centro) ?? paneles.at(-1);
   const seccion = actual === portal && llegado ? llegada.dataset.seccion : actual.dataset.seccion;
