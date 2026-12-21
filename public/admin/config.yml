@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+backend:
+  name: github
+  repo: Viego-Growth-Marketing/anna-banana-demo
+  branch: main
+  commit_messages:
+    create: 'Nueva ficha: {{slug}}'
+    update: 'Cambios en {{slug}}'
+    delete: 'Ficha eliminada: {{slug}}'
+    uploadMedia: 'Imagen subida: {{path}}'
+    deleteMedia: 'Imagen eliminada: {{path}}'
+
+app_title: Anna Banana
+site_url: https://viego-growth-marketing.github.io/anna-banana-demo/
+
+media_folder: /src/assets/obras
+public_folder: /src/assets/obras
+
+# Cada foto se reduce y se pasa a WebP al subirla; la web genera después
+# los tamaños que necesita cada pantalla.
+media_libraries:
+  all:
+    max_file_size: 26214400
+    slugify_filename: true
+    transformations:
+      raster_image:
+        format: webp
+        quality: 90
+        width: 2400
+        height: 2400
+
+collections:
+  - name: obras
+    label: Obras de la exposición
+    label_singular: Obra
+    folder: /src/content/obras
+    format: json
+    slug: '{{order}}-{{titulo}}'
+    reorder: true
+    summary: '{{order}} · {{titulo}}'
+    fields:
+      - { name: titulo, label: Título, widget: string }
+      - { name: imagen, label: Foto del cuadro, widget: image, hint: 'Sube la foto tal cual, cuanto más grande mejor. Se comprime sola.' }
+      - { name: audio, label: Enlace del audio, widget: string, required: false, pattern: ['^https://', 'Tiene que empezar por https://'] }
+      - { name: visible, label: Mostrar en la web, widget: boolean, default: true }
+
+  - name: ajustes
+    label: Textos de la web
+    files:
+      - name: sitio
+        label: Textos y contacto
+        file: /src/content/ajustes/sitio.json
+        fields:
+          - { name: lema, label: Frase de la portada, widget: string, required: false }
+          - name: exposicion
+            label: Exposición
+            widget: object
+            fields:
+              - { name: titulo, label: Título, widget: string }
+              - { name: texto, label: Presentación, widget: text }
+              - { name: audio, label: Enlace del audio de introducción, widget: string, required: false, pattern: ['^https://', 'Tiene que empezar por https://'] }
+          - name: contacto
+            label: Contacto
+            widget: object
+            fields:
+              - { name: texto, label: Texto, widget: text }
+              - { name: whatsapp, label: WhatsApp, widget: string, hint: 'Con el 34 delante y sin espacios', pattern: ['^[0-9]{9,15}$', 'Solo números'] }
+              - { name: instagram, label: Usuario de Instagram, widget: string, required: false }
+              - { name: tiktok, label: Usuario de TikTok, widget: string, required: false }
+          - name: seo
+            label: Google
+            widget: object
+            fields:
+              - { name: titulo, label: Título de la página, widget: string }
+              - { name: descripcion, label: Descripción, widget: text }

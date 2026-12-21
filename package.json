@@ -1,0 +1,16 @@
+{
+  "name": "anna-banana",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "^5.3.1",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0"
+  }
+}

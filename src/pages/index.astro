@@ -1,0 +1,110 @@
+---
+import { Image, Picture } from 'astro:assets';
+import '@fontsource-variable/cormorant-garamond';
+import '../styles/pared.css';
+import logo from '../assets/marca/logo.png';
+import { obras, sitio } from '../contenido.js';
+
+const url = new URL(import.meta.env.BASE_URL.replace(/\/?$/, '/'), Astro.site);
+const dos = (n) => String(n).padStart(2, '0');
+const { seo, lema, exposicion, contacto } = sitio;
+const redes = [
+  contacto.instagram && `https://www.instagram.com/${contacto.instagram}/`,
+  contacto.tiktok && `https://www.tiktok.com/@${contacto.tiktok}`,
+].filter(Boolean);
+const datos = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Anna Banana',
+  jobTitle: 'Pintora',
+  url: url.href,
+  sameAs: redes,
+};
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{seo.titulo}</title>
+    <meta name="description" content={seo.descripcion} />
+    <link rel="canonical" href={url.href} />
+    {import.meta.env.PUBLIC_INDEXAR !== 'si' && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#e6dccd" />
+    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}favicon.svg`} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={seo.titulo} />
+    <meta property="og:description" content={seo.descripcion} />
+    <meta property="og:url" content={url.href} />
+    {obras[0] && <meta property="og:image" content={new URL(obras[0].imagen.src, url).href} />}
+    <script type="application/ld+json" set:html={JSON.stringify(datos)} />
+  </head>
+  <body>
+    <main id="pared" tabindex="0" aria-label="Recorrido por la obra de Anna Banana">
+      <section class="panel portada" id="inicio" data-seccion="Portada">
+        <h1>
+          <Image src={logo} alt="Anna Banana Studio" format="webp" quality={90} widths={[480, 960]} sizes="(max-width: 650px) 74vw, 480px" loading="eager" fetchpriority="high" />
+        </h1>
+        {lema && <p class="lema">«{lema}»</p>}
+        <p class="pista" aria-hidden="true"><span>Avanza</span></p>
+      </section>
+
+      <section class="panel texto" id="exposicion" data-seccion="Exposición">
+        <p class="sobre">Exposición</p>
+        <h2>{exposicion.titulo}</h2>
+        <p>{exposicion.texto}</p>
+        {exposicion.audio && <button class="voz" type="button" data-audio={exposicion.audio}>Escuchar la introducción</button>}
+      </section>
+
+      {
+        obras.map((o, i) => (
+          <article class="panel obra" id={o.id} data-seccion="Exposición" data-n={i + 1}>
+            <figure style={`--r:${(o.imagen.width / o.imagen.height).toFixed(4)}`}>
+              <Picture
+                src={o.imagen}
+                alt={`«${o.titulo}», obra de Anna Banana`}
+                formats={['webp']}
+                widths={[480, 800, 1200, 1600].filter((w) => w < o.imagen.width).concat(o.imagen.width)}
+                sizes="(max-width: 720px) 84vw, 60vh"
+                quality={82}
+                loading={i < 2 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+              <figcaption>
+                <span class="n">{dos(i + 1)}</span>
+                <h3>{o.titulo}</h3>
+                {o.audio && <button class="voz" type="button" data-audio={o.audio}>Escuchar</button>}
+              </figcaption>
+            </figure>
+          </article>
+        ))
+      }
+
+      <section class="panel texto" id="contacto" data-seccion="Contacto">
+        <p class="sobre">Contacto</p>
+        <h2>Hablemos</h2>
+        <p>{contacto.texto}</p>
+        <ul class="enlaces">
+          {contacto.whatsapp && <li><a class="principal" href={`https://wa.me/${contacto.whatsapp}`} rel="noopener">Hablar con Anna</a></li>}
+          {contacto.instagram && <li><a href={redes[0]} rel="noopener">Instagram</a></li>}
+          {contacto.tiktok && <li><a href={redes[redes.length - 1]} rel="noopener">TikTok</a></li>}
+        </ul>
+      </section>
+    </main>
+
+    <nav class="progreso" aria-label="Secciones">
+      <a href="#inicio">Portada</a>
+      <a href="#exposicion">Exposición</a>
+      <a href="#contacto">Contacto</a>
+      <span class="linea" aria-hidden="true"><i></i></span>
+      <span class="cuenta" aria-hidden="true" data-total={dos(obras.length)}></span>
+    </nav>
+
+    <canvas id="lienzo" aria-hidden="true"></canvas>
+    <audio id="audio" preload="none"></audio>
+    <script>
+      import '../scripts/recorrido.js';
+    </script>
+  </body>
+</html>
