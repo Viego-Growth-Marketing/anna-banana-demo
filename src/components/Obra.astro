@@ -1,0 +1,37 @@
+---
+// Una obra colgada en la pared: foto, título, datos y lo que se puede hacer con ella.
+import { Picture } from 'astro:assets';
+const { obra: o, n, total, seccion, wa, pronto = false } = Astro.props;
+const dos = (v) => String(v).padStart(2, '0');
+const anchos = [480, 800, 1200, 1600].filter((w) => w < o.imagen.width).concat(o.imagen.width);
+const datos = [o.tecnica, o.medidas, o.precio].filter(Boolean).join(' · ');
+const pregunta = wa && `${wa}?text=${encodeURIComponent(`Hola Anna, me interesa «${o.titulo}».`)}`;
+---
+
+<article class="panel obra" id={o.id} data-seccion={seccion} data-n={dos(n)} data-total={dos(total)}>
+  <figure style={`--r:${(o.imagen.width / o.imagen.height).toFixed(4)}`} data-prof={o.prof} data-titulo={o.titulo}>
+    <Picture
+      src={o.imagen}
+      alt={`«${o.titulo}», obra de Anna Banana`}
+      formats={['webp']}
+      widths={anchos}
+      sizes="(max-width: 720px) 84vw, 60vh"
+      quality={82}
+      loading={pronto ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+    <figcaption>
+      <span class="n">{dos(n)}</span>
+      <div>
+        <h3>{o.titulo}</h3>
+        {datos && <p class="datos">{datos}</p>}
+      </div>
+      <p class="acciones">
+        {o.audio && <button class="voz" type="button" data-audio={o.audio}>Escuchar</button>}
+        {o.prof && <button class="entrar" type="button">Entrar en el cuadro</button>}
+        {o.estado && <span class="estado">{o.estado}</span>}
+        {o.estado === 'Disponible' && pregunta && <a href={pregunta} rel="noopener">Preguntar</a>}
+      </p>
+    </figcaption>
+  </figure>
+</article>

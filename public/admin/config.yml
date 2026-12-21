@@ -31,7 +31,7 @@ media_libraries:
 
 collections:
   - name: obras
-    label: Obras de la exposición
+    label: Obras
     label_singular: Obra
     folder: /src/content/obras
     format: json
@@ -40,8 +40,19 @@ collections:
     summary: '{{titulo}}'
     fields:
       - { name: titulo, label: Título, widget: string }
+      - name: serie
+        label: Dónde se enseña
+        widget: select
+        default: exposicion
+        options:
+          - { label: 'Exposición', value: exposicion }
+          - { label: 'Obra disponible', value: disponible }
+          - { label: 'Encargo realizado', value: encargo }
       - { name: imagen, label: Foto del cuadro, widget: image, hint: 'Sube la foto tal cual, cuanto más grande mejor. Se comprime sola.' }
       - { name: audio, label: Enlace del audio, widget: string, required: false, pattern: ['^https://', 'Tiene que empezar por https://'] }
+      - { name: tecnica, label: Técnica, widget: string, required: false, hint: 'Por ejemplo: acrílico y pan de oro sobre lino.' }
+      - { name: medidas, label: Medidas, widget: string, required: false, hint: 'Por ejemplo: 80 × 60 cm.' }
+      - { name: precio, label: Precio, widget: string, required: false, hint: 'Vacío, no sale. Puedes poner «Consultar».' }
       - { name: estado, label: Estado, widget: select, required: false, options: [Disponible, Reservada, Vendida], hint: 'Déjalo vacío si no quieres indicar nada.' }
       - { name: visible, label: Mostrar en la web, widget: boolean, default: true }
 
@@ -69,7 +80,26 @@ collections:
             widget: object
             fields:
               - { name: texto, label: Texto, widget: text }
+              - name: pasos
+                label: Cómo funciona
+                widget: list
+                required: false
+                fields:
+                  - { name: titulo, label: Paso, widget: string }
+                  - { name: texto, label: Explicación, widget: string, required: false }
               - { name: estado, label: Estado de la lista, widget: string, required: false, hint: 'Por ejemplo: «Lista abierta» o «Próximos huecos en agosto». Vacío, no sale.' }
+          - name: disponible
+            label: Obra disponible
+            widget: object
+            fields:
+              - { name: texto, label: Texto, widget: text, required: false }
+          - name: preguntas
+            label: Preguntas frecuentes
+            widget: list
+            required: false
+            fields:
+              - { name: pregunta, label: Pregunta, widget: string }
+              - { name: respuesta, label: Respuesta, widget: text }
           - name: estudio
             label: Estudio
             widget: object
@@ -89,6 +119,7 @@ collections:
             widget: object
             fields:
               - { name: titulo, label: Título, widget: string }
+              - { name: lugar, label: Lugar y fecha, widget: string, required: false }
               - { name: texto, label: Presentación, widget: text }
               - { name: audio, label: Enlace del audio de introducción, widget: string, required: false, pattern: ['^https://', 'Tiene que empezar por https://'] }
           - name: contacto

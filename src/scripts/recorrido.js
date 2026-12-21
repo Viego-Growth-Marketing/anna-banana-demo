@@ -79,7 +79,7 @@ function progreso() {
     const aqui = document.querySelector(a.hash).dataset.seccion === actual.dataset.seccion;
     aqui ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
   });
-  cuenta.textContent = actual.dataset.n ? `${String(actual.dataset.n).padStart(2, '0')} / ${cuenta.dataset.total}` : '';
+  cuenta.textContent = actual.dataset.n ? `${actual.dataset.n} / ${actual.dataset.total}` : '';
   if (sonando && !dentro && !visible(sonando)) pausa();
 }
 const pide = () => pintado || (pintado = true, requestAnimationFrame(progreso));

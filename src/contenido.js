@@ -15,6 +15,7 @@ const foto = (ruta) => {
   return imagen && { imagen, prof: mapa?.src ?? '' };
 };
 const ESTADOS = ['Disponible', 'Reservada', 'Vendida'];
+const SERIES = ['exposicion', 'disponible', 'encargo'];
 
 export const obras = Object.entries(fichas)
   .map(([archivo, o]) => ({
@@ -24,10 +25,18 @@ export const obras = Object.entries(fichas)
     ...foto(o.imagen),
     audio: enlace(o.audio),
     estado: ESTADOS.includes(o.estado) ? o.estado : '',
+    serie: SERIES.includes(o.serie) ? o.serie : 'exposicion',
+    tecnica: texto(o.tecnica),
+    medidas: texto(o.medidas),
+    precio: texto(o.precio),
     visible: o.visible !== false,
   }))
   .filter((o) => o.visible && o.titulo && o.imagen)
   .sort((a, b) => a.orden - b.orden || a.titulo.localeCompare(b.titulo, 'es'));
+
+export const serie = (nombre) => obras.filter((o) => o.serie === nombre);
+const lista = (v, campos) =>
+  (Array.isArray(v) ? v : []).map((x) => Object.fromEntries(campos.map((c) => [c, texto(x?.[c])]))).filter((x) => x[campos[0]]);
 
 const a = ajustes;
 export const sitio = {
@@ -35,8 +44,10 @@ export const sitio = {
   lema: texto(a.lema),
   portada: foto(a.portada?.imagen),
   artista: { titulo: texto(a.artista?.titulo), texto: texto(a.artista?.texto) },
-  encargos: { texto: texto(a.encargos?.texto), estado: texto(a.encargos?.estado) },
-  exposicion: { titulo: texto(a.exposicion?.titulo), texto: texto(a.exposicion?.texto), audio: enlace(a.exposicion?.audio) },
+  disponible: { texto: texto(a.disponible?.texto) },
+  encargos: { texto: texto(a.encargos?.texto), estado: texto(a.encargos?.estado), pasos: lista(a.encargos?.pasos, ['titulo', 'texto']) },
+  preguntas: lista(a.preguntas, ['pregunta', 'respuesta']),
+  exposicion: { titulo: texto(a.exposicion?.titulo), lugar: texto(a.exposicion?.lugar), texto: texto(a.exposicion?.texto), audio: enlace(a.exposicion?.audio) },
   estudio: { direccion: texto(a.estudio?.direccion), nota: texto(a.estudio?.nota) },
   prensa: (Array.isArray(a.prensa) ? a.prensa : [])
     .map((p) => ({ medio: texto(p.medio), titulo: texto(p.titulo), url: enlace(p.url) }))
